@@ -28,6 +28,15 @@ public class CategoryController {
 		return ResponseEntity.ok(service.getAllCategories(page, size));
 	}
 
+	@GetMapping("/search")
+	public ResponseEntity<Page<CategoryDTO>> searchCategories(
+	        @RequestParam String keyword,
+	        @RequestParam(defaultValue = "0") int page,
+	        @RequestParam(defaultValue = "5") int size) {
+
+	    return ResponseEntity.ok(service.searchCategories(keyword, page, size));
+	}
+	
 	@GetMapping("/{id}")
 	public ResponseEntity<CategoryDTO> getOneCategory(@PathVariable Long id) {
 

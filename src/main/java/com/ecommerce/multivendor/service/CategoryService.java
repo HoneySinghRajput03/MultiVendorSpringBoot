@@ -88,6 +88,25 @@ public class CategoryService {
 		return response;
 	}
 
+	public Page<CategoryDTO> searchCategories(String keyword, int page, int size) {
+
+		Pageable pageable = PageRequest.of(page, size);
+
+		Page<Category> categories = repo
+				.findByCategoryNameContainingIgnoreCaseOrDescriptionContainingIgnoreCase(keyword, keyword, pageable);
+
+		return categories.map(category -> {
+
+			CategoryDTO dto = new CategoryDTO();
+
+			dto.setId(category.getId());
+			dto.setCategoryName(category.getCategoryName());
+			dto.setDescription(category.getDescription());
+
+			return dto;
+		});
+	}
+
 	@CacheEvict(value = "categories", key = "#id")
 	public void deleteCategory(Long id) {
 

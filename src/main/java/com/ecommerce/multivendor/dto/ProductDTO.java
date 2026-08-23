@@ -16,5 +16,7 @@ public class ProductDTO {
 	private String description;
 
 	private Long categoryId;
+	private String imageUrl;
+	private String categoryName;
 
 }

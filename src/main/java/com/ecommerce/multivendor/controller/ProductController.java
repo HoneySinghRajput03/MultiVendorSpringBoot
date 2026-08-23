@@ -10,6 +10,7 @@ import com.ecommerce.multivendor.service.ProductService;
 
 @RestController
 @RequestMapping("/products")
+@CrossOrigin(origins = "http://localhost:5173")
 public class ProductController {
 
 	@Autowired
@@ -22,10 +23,20 @@ public class ProductController {
 	}
 
 	@GetMapping
-	public ResponseEntity<Page<ProductDTO>> getAllProducts(@RequestParam(defaultValue = "0") int page,
+	public ResponseEntity<Page<ProductDTO>> getAllProducts(
+			@RequestParam(defaultValue = "0") int page,
 			@RequestParam(defaultValue = "5") int size) {
 
 		return ResponseEntity.ok(service.getAllProducts(page, size));
+	}
+
+	@GetMapping("/search")
+	public ResponseEntity<Page<ProductDTO>> searchProducts(
+			@RequestParam String keyword,
+			@RequestParam(defaultValue = "0") int page,
+			@RequestParam(defaultValue = "5") int size) {
+
+		return ResponseEntity.ok(service.searchProducts(keyword, page, size));
 	}
 
 	@GetMapping("/{id}")
@@ -35,7 +46,9 @@ public class ProductController {
 	}
 
 	@PutMapping("/{id}")
-	public ResponseEntity<ProductDTO> updateProduct(@PathVariable Long id, @RequestBody ProductDTO dto) {
+	public ResponseEntity<ProductDTO> updateProduct(
+			@PathVariable Long id,
+			@RequestBody ProductDTO dto) {
 
 		return ResponseEntity.ok(service.updateProduct(id, dto));
 	}

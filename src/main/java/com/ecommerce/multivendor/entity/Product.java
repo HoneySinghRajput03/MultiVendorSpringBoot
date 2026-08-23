@@ -37,6 +37,7 @@ public class Product {
 	private String description;
 
 	private boolean isDeleted = false;
+	private String imageUrl;
 
 
 	@ManyToOne(fetch = FetchType.LAZY)

@@ -105,6 +105,32 @@ public class UserService {
 
 		return response;
 	}
+	
+	public Page<UserDTO> searchUsers(String keyword, int page, int size) {
+
+		Pageable pageable = PageRequest.of(page, size);
+
+		Page<User> users = repo
+				.findByFirstNameContainingIgnoreCaseOrLastNameContainingIgnoreCaseOrEmailContainingIgnoreCase(
+						keyword,
+						keyword,
+						keyword,
+						pageable);
+
+		return users.map(user -> {
+
+			UserDTO dto = new UserDTO();
+
+			dto.setId(user.getId());
+			dto.setFirstName(user.getFirstName());
+			dto.setLastName(user.getLastName());
+			dto.setEmail(user.getEmail());
+			dto.setPassword(user.getPassword());
+			dto.setPhone(user.getPhone());
+
+			return dto;
+		});
+	}
 
 	@CacheEvict(value = "users", key = "#id")
 	public void deleteUser(Long id) {
