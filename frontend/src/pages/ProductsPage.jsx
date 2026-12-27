@@ -1,243 +1,248 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { productsApi, categoriesApi } from '../services/api';
 import { ProductCard } from '../components/common/ProductCard';
 
 export const ProductsPage = () => {
   const [searchParams, setSearchParams] = useSearchParams();
-  const searchParamQuery = searchParams.get('search') || '';
-  const filterParam = searchParams.get('filter') || 'all';
-
-  const [searchQuery, setSearchQuery] = useState(searchParamQuery);
-  const [activeFilter, setActiveFilter] = useState(filterParam);
-  const [sortBy, setSortBy] = useState('featured');
   const [products, setProducts] = useState([]);
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [pageInfo, setPageInfo] = useState({ number: 0, totalPages: 1, totalElements: 0 });
+
+  const initialSearch = searchParams.get('search') || '';
+  const initialCat = searchParams.get('categoryId') || '';
+
+  const [keyword, setKeyword] = useState(initialSearch);
+  const [categoryId, setCategoryId] = useState(initialCat);
+  const [minPrice, setMinPrice] = useState('');
+  const [maxPrice, setMaxPrice] = useState('');
+  const [sort, setSort] = useState('newest');
+  const [page, setPage] = useState(0);
 
   useEffect(() => {
-    setSearchQuery(searchParamQuery);
-    setActiveFilter(filterParam);
-  }, [searchParamQuery, filterParam]);
+    setKeyword(searchParams.get('search') || '');
+    setCategoryId(searchParams.get('categoryId') || '');
+    setPage(0);
+  }, [searchParams]);
 
   useEffect(() => {
-    async function loadData() {
+    categoriesApi
+      .getAll(0, 50)
+      .then((res) => setCategories(res?.content || []))
+      .catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    async function fetchFiltered() {
       setLoading(true);
       setError(null);
       try {
-        if (searchParamQuery.trim()) {
-          const searchRes = await productsApi.search(searchParamQuery.trim(), 0, 50);
-          if (searchRes && searchRes.content) {
-            setProducts(searchRes.content);
-          } else if (Array.isArray(searchRes)) {
-            setProducts(searchRes);
-          } else {
-            setProducts([]);
-          }
-        } else {
-          const allRes = await productsApi.getAll(0, 50);
-          if (allRes && allRes.content) {
-            setProducts(allRes.content);
-          } else if (Array.isArray(allRes)) {
-            setProducts(allRes);
-          } else {
-            setProducts([]);
-          }
-        }
+        const res = await productsApi.filter({
+          categoryId: categoryId || undefined,
+          minPrice: minPrice !== '' ? Number(minPrice) : undefined,
+          maxPrice: maxPrice !== '' ? Number(maxPrice) : undefined,
+          keyword: keyword || undefined,
+          sort,
+          page,
+          size: 12,
+        });
+        setProducts(res?.content || []);
+        setPageInfo({
+          number: res?.number || 0,
+          totalPages: res?.totalPages || 1,
+          totalElements: res?.totalElements || 0,
+        });
       } catch (err) {
-        setError(err.message || 'Error loading products from server');
+        setError(err.message || 'Failed to load products');
         setProducts([]);
       } finally {
         setLoading(false);
       }
-
-      try {
-        const catRes = await categoriesApi.getAll(0, 50);
-        if (catRes && catRes.content) {
-          setCategories(catRes.content);
-        } else if (Array.isArray(catRes)) {
-          setCategories(catRes);
-        }
-      } catch {}
     }
-    loadData();
-  }, [searchParamQuery]);
+    fetchFiltered();
+  }, [categoryId, minPrice, maxPrice, keyword, sort, page]);
 
-  const handleSearchSubmit = (e) => {
-    e.preventDefault();
-    const params = new URLSearchParams(searchParams);
-    if (searchQuery.trim()) {
-      params.set('search', searchQuery.trim());
-    } else {
-      params.delete('search');
-    }
-    setSearchParams(params);
+  const handleReset = () => {
+    setKeyword('');
+    setCategoryId('');
+    setMinPrice('');
+    setMaxPrice('');
+    setSort('newest');
+    setPage(0);
+    setSearchParams({});
   };
-
-  const handleFilterChange = (categoryName) => {
-    setActiveFilter(categoryName);
-    const params = new URLSearchParams(searchParams);
-    if (categoryName === 'all') {
-      params.delete('filter');
-    } else {
-      params.set('filter', categoryName);
-    }
-    setSearchParams(params);
-  };
-
-  const filteredAndSortedProducts = useMemo(() => {
-    let result = [...products];
-
-    // Filter by Category
-    if (activeFilter !== 'all') {
-      const activeFilterLower = activeFilter.toLowerCase().trim();
-      result = result.filter((p) => {
-        const catName = (p.categoryName || '').toLowerCase().trim();
-        return catName === activeFilterLower || catName.includes(activeFilterLower);
-      });
-    }
-
-    // Sort
-    if (sortBy === 'price-low') {
-      result.sort((a, b) => a.price - b.price);
-    } else if (sortBy === 'price-high') {
-      result.sort((a, b) => b.price - a.price);
-    } else if (sortBy === 'name') {
-      result.sort((a, b) => (a.productName || '').localeCompare(b.productName || ''));
-    }
-
-    return result;
-  }, [products, activeFilter, sortBy]);
 
   return (
-    <main className="flex-grow pt-36 md:pt-40 lg:pt-44 pb-section-gap w-full px-4 sm:px-8 md:px-12 lg:px-16 bg-background text-foreground transition-colors duration-300">
-      {/* Header */}
-      <div className="mb-10 text-center md:text-left border-b border-border/60 pb-6">
-        <span className="eyebrow text-[#C5A880] dark:text-[#D4B996] block mb-1">
-          APNAMART CATALOG
-        </span>
-        <h1 className="font-display text-4xl sm:text-5xl md:text-6xl text-foreground font-semibold tracking-tight">
-          {searchParamQuery ? `Search: "${searchParamQuery}"` : 'The Curated Collection'}
-        </h1>
-        <p className="text-sm text-muted-foreground mt-2 max-w-xl">
-          Explore multi-vendor creations crafted for elegance, luxury, and longevity.
-        </p>
-      </div>
-
-      {/* Controls Bar: Search, Category Filters, Sort */}
-      <div className="flex flex-col lg:flex-row justify-between items-stretch lg:items-center gap-4 mb-10">
-        {/* Category Pills */}
-        <div className="flex items-center gap-2 overflow-x-auto pb-2 lg:pb-0 scrollbar-hide">
-          <button
-            onClick={() => handleFilterChange('all')}
-            className={`px-5 py-2 rounded-full text-xs font-semibold tracking-wider uppercase transition-all whitespace-nowrap ${
-              activeFilter === 'all'
-                ? 'bg-[#1E1B1C] text-white dark:bg-[#F8F6F0] dark:text-[#121011] shadow-sm font-bold'
-                : 'bg-card border border-border text-[#1E1B1C]/80 dark:text-[#F8F6F0]/80 hover:border-[#C5A880] hover:text-[#C5A880]'
-            }`}
-          >
-            All Products ({products.length})
-          </button>
-          {categories.map((cat) => (
-            <button
-              key={cat.id}
-              onClick={() => handleFilterChange(cat.categoryName.trim())}
-              className={`px-5 py-2 rounded-full text-xs font-semibold tracking-wider uppercase transition-all whitespace-nowrap ${
-                activeFilter.toLowerCase().trim() === cat.categoryName.toLowerCase().trim()
-                  ? 'bg-[#1E1B1C] text-white dark:bg-[#F8F6F0] dark:text-[#121011] shadow-sm font-bold'
-                  : 'bg-card border border-border text-[#1E1B1C]/80 dark:text-[#F8F6F0]/80 hover:border-[#C5A880] hover:text-[#C5A880]'
-              }`}
-            >
-              {cat.categoryName.trim()}
-            </button>
-          ))}
+    <main className="pt-[104px] min-h-screen bg-[#F7F5F0] text-[#292820]">
+      <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 py-14">
+        {/* Header */}
+        <div className="border-b border-[#DDD6C8] pb-8 mb-8 flex flex-col md:flex-row md:items-end justify-between gap-4">
+          <div>
+            <span className="eyebrow block mb-2">ApnaMart Catalog</span>
+            <h1 className="font-display text-4xl sm:text-5xl font-normal text-[#292820]">
+              Shop Collection
+            </h1>
+          </div>
+          <p className="text-xs uppercase tracking-[0.18em] text-[#6B675B]">
+            {pageInfo.totalElements} {pageInfo.totalElements === 1 ? 'Product' : 'Products'}
+          </p>
         </div>
 
-        {/* Search Input & Sort Dropdown */}
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-          <form onSubmit={handleSearchSubmit} className="relative flex-grow sm:w-64">
+        {/* Flat Filter Toolbar */}
+        <div className="bg-[#FFFFFF] border border-[#DDD6C8] p-5 mb-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-4 items-end">
+          <div className="lg:col-span-2">
+            <label className="text-[10px] uppercase tracking-[0.18em] text-[#6B675B] block mb-1.5">
+              Search
+            </label>
             <input
               type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search products..."
-              className="w-full pl-9 pr-4 py-2 bg-card border border-border rounded-full text-xs text-foreground focus:outline-none focus:border-[#C5A880] focus:ring-1 focus:ring-[#C5A880] tracking-wide placeholder:text-muted-foreground/60"
+              value={keyword}
+              onChange={(e) => {
+                setKeyword(e.target.value);
+                setPage(0);
+              }}
+              placeholder="Search by product name..."
+              className="input-editorial !py-2.5"
             />
-            <span className="material-symbols-outlined absolute left-3 top-2.5 text-muted-foreground text-[16px]">
-              search
-            </span>
-          </form>
+          </div>
 
-          {/* Sort */}
-          <div className="flex items-center gap-2">
-            <span className="text-xs text-muted-foreground uppercase tracking-wider hidden sm:inline">
-              Sort:
-            </span>
+          <div>
+            <label className="text-[10px] uppercase tracking-[0.18em] text-[#6B675B] block mb-1.5">
+              Category
+            </label>
             <select
-              value={sortBy}
-              onChange={(e) => setSortBy(e.target.value)}
-              className="bg-card border border-border text-xs text-foreground px-3 py-2 rounded-md focus:outline-none focus:border-[#C5A880] cursor-pointer"
+              value={categoryId}
+              onChange={(e) => {
+                setCategoryId(e.target.value);
+                setPage(0);
+              }}
+              className="input-editorial !py-2.5"
             >
-              <option value="featured">Featured</option>
-              <option value="price-low">Price: Low to High</option>
-              <option value="price-high">Price: High to Low</option>
-              <option value="name">Alphabetical</option>
+              <option value="">All Categories</option>
+              {categories.map((cat) => (
+                <option key={cat.id} value={cat.id}>
+                  {cat.categoryName}
+                </option>
+              ))}
             </select>
           </div>
-        </div>
-      </div>
 
-      {/* Products Grid / State */}
-      {loading ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-gutter">
-          {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
-            <div key={n} className="bg-card rounded-md aspect-[3/4] animate-pulse border border-border/30" />
-          ))}
-        </div>
-      ) : error ? (
-        <div className="text-center py-20 bg-card rounded-md border border-border/40">
-          <span className="material-symbols-outlined text-4xl text-muted-foreground mb-3">error_outline</span>
-          <h3 className="font-display text-2xl text-foreground font-semibold mb-2">
-            Failed to Load Products
-          </h3>
-          <p className="text-sm text-muted-foreground max-w-md mx-auto mb-6">
-            {error}
-          </p>
-        </div>
-      ) : filteredAndSortedProducts.length === 0 ? (
-        <div className="text-center py-20 bg-card rounded-md border border-border/40">
-          <span className="material-symbols-outlined text-4xl text-muted-foreground mb-3">inventory_2</span>
-          <h3 className="font-display text-2xl text-foreground font-semibold mb-2">
-            No Products Found
-          </h3>
-          <p className="text-sm text-muted-foreground max-w-md mx-auto mb-6">
-            {searchParamQuery
-              ? `No products match your search keyword "${searchParamQuery}".`
-              : activeFilter !== 'all'
-              ? `No products found under the "${activeFilter}" category.`
-              : 'There are currently no products available in the database.'}
-          </p>
-          {(searchParamQuery || activeFilter !== 'all') && (
-            <button
-              onClick={() => {
-                setSearchParams({});
-                setActiveFilter('all');
-                setSearchQuery('');
+          <div className="grid grid-cols-2 gap-2">
+            <div>
+              <label className="text-[10px] uppercase tracking-[0.18em] text-[#6B675B] block mb-1.5">
+                Min ₹
+              </label>
+              <input
+                type="number"
+                min="0"
+                value={minPrice}
+                onChange={(e) => {
+                  setMinPrice(e.target.value);
+                  setPage(0);
+                }}
+                placeholder="0"
+                className="input-editorial !py-2.5 !px-3"
+              />
+            </div>
+            <div>
+              <label className="text-[10px] uppercase tracking-[0.18em] text-[#6B675B] block mb-1.5">
+                Max ₹
+              </label>
+              <input
+                type="number"
+                min="0"
+                value={maxPrice}
+                onChange={(e) => {
+                  setMaxPrice(e.target.value);
+                  setPage(0);
+                }}
+                placeholder="Any"
+                className="input-editorial !py-2.5 !px-3"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="text-[10px] uppercase tracking-[0.18em] text-[#6B675B] block mb-1.5">
+              Sort By
+            </label>
+            <select
+              value={sort}
+              onChange={(e) => {
+                setSort(e.target.value);
+                setPage(0);
               }}
-              className="px-6 py-2.5 bg-foreground text-background text-xs font-semibold tracking-widest uppercase rounded-full hover:opacity-90"
+              className="input-editorial !py-2.5"
             >
-              Reset Filters
+              <option value="newest">Newest</option>
+              <option value="price_asc">Price: Low to High</option>
+              <option value="price_desc">Price: High to Low</option>
+              <option value="name_asc">Name: A to Z</option>
+            </select>
+          </div>
+
+          <div>
+            <button onClick={handleReset} className="btn-editorial-subtle w-full !py-2.5">
+              Clear Filters
             </button>
-          )}
+          </div>
         </div>
-      ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-gutter">
-          {filteredAndSortedProducts.map((product) => (
-            <ProductCard key={product.id} product={product} />
-          ))}
-        </div>
-      )}
+
+        {/* Results Grid */}
+        {loading ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
+              <div key={n} className="aspect-[3/4] bg-[#E9E4DA] animate-pulse" />
+            ))}
+          </div>
+        ) : error ? (
+          <div className="bg-[#FFFFFF] border border-[#DDD6C8] p-12 text-center">
+            <p className="text-sm text-[#8F3A32]">{error}</p>
+          </div>
+        ) : products.length === 0 ? (
+          <div className="bg-[#FFFFFF] border border-[#DDD6C8] p-16 text-center">
+            <h3 className="font-display text-2xl text-[#292820] mb-2">No matching products found</h3>
+            <p className="text-sm text-[#6B675B] mb-6">
+              Try adjusting your filters or clearing the search term.
+            </p>
+            <button onClick={handleReset} className="btn-editorial-secondary">
+              Reset All Filters
+            </button>
+          </div>
+        ) : (
+          <>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+              {products.map((product) => (
+                <ProductCard key={product.id} product={product} />
+              ))}
+            </div>
+
+            {pageInfo.totalPages > 1 && (
+              <div className="mt-12 flex items-center justify-center gap-4 border-t border-[#DDD6C8] pt-8">
+                <button
+                  disabled={page <= 0}
+                  onClick={() => setPage((p) => Math.max(0, p - 1))}
+                  className="btn-editorial-subtle"
+                >
+                  Previous
+                </button>
+                <span className="text-xs uppercase tracking-[0.18em] text-[#575449]">
+                  Page {pageInfo.number + 1} of {pageInfo.totalPages}
+                </span>
+                <button
+                  disabled={page + 1 >= pageInfo.totalPages}
+                  onClick={() => setPage((p) => p + 1)}
+                  className="btn-editorial-subtle"
+                >
+                  Next
+                </button>
+              </div>
+            )}
+          </>
+        )}
+      </div>
     </main>
   );
 };

@@ -2,351 +2,87 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --ivory: #F7F5F0;
+  --beige: #E9E4DA;
+  --white: #FFFFFF;
+  --charcoal: #292820;
+  --olive: #777B65;
+  --taupe: #A58B70;
+  --border: #DDD6C8;
+}
+
 html {
   scroll-behavior: smooth;
-}
-
-:root {
-  --background: #FAF8F5;
-  --foreground: #1E1B1C;
-  --card: #FFFFFF;
-  --card-foreground: #1E1B1C;
-  --popover: #FFFFFF;
-  --popover-foreground: #1E1B1C;
-  --primary: #1E1B1C;
-  --primary-foreground: #FFFFFF;
-  --secondary: #C5A880;
-  --secondary-foreground: #1E1B1C;
-  --muted: #F3EFEA;
-  --muted-foreground: #78716C;
-  --accent: #F4ECE6;
-  --accent-foreground: #1E1B1C;
-  --destructive: #BA1A1A;
-  --destructive-foreground: #FFFFFF;
-  --border: #E7E0D8;
-  --input: #E7E0D8;
-  --ring: #C5A880;
-  --gold: #C5A880;
-  --gold-soft: #EFE6DC;
-  --blush: #F7ECE9;
-  --radius: 0.375rem;
-  --shadow-luxe: 0 20px 50px -20px rgba(30, 27, 28, 0.15);
-  --shadow-soft: 0 4px 20px -4px rgba(30, 27, 28, 0.06);
-  --gradient-luxe: linear-gradient(135deg, #C5A880 0%, #E2D4C3 50%, #C5A880 100%);
-}
-
-/* Feminine 21 Exact Luxury Dark Mode Palette - Ultra Subtle Borders, Zero Purple */
-html.dark,
-.dark,
-[data-theme="dark"] {
-  --background: #121011 !important;
-  --foreground: #F8F6F0 !important;
-  --card: #1A1819 !important;
-  --card-foreground: #F8F6F0 !important;
-  --popover: #1A1819 !important;
-  --popover-foreground: #F8F6F0 !important;
-  --primary: #F8F6F0 !important;
-  --primary-foreground: #121011 !important;
-  --secondary: #D4B996 !important;
-  --secondary-foreground: #121011 !important;
-  --muted: #221F20 !important;
-  --muted-foreground: #9E9895 !important;
-  --accent: #262224 !important;
-  --accent-foreground: #F8F6F0 !important;
-  --destructive: #FF6568 !important;
-  --destructive-foreground: #FFFFFF !important;
-  --border: rgba(255, 255, 255, 0.04) !important;
-  --input: rgba(255, 255, 255, 0.08) !important;
-  --ring: #D4B996 !important;
-  --gold: #D4B996 !important;
-  --gold-soft: #38312B !important;
-  --blush: #2E1E22 !important;
-  --shadow-luxe: 0 24px 60px -28px rgba(0, 0, 0, 0.85) !important;
-  --shadow-soft: 0 4px 24px -10px rgba(0, 0, 0, 0.7) !important;
-  --gradient-luxe: linear-gradient(135deg, #D4B996 0%, #E8D3BF 50%, #C4A282 100%) !important;
+  background-color: var(--ivory);
+  color: var(--charcoal);
 }
 
 body {
-  background-color: var(--background);
-  color: var(--foreground);
+  background-color: var(--ivory);
+  color: var(--charcoal);
   font-family: 'Jost', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   -webkit-font-smoothing: antialiased;
-  transition: background-color 0.3s ease, color 0.3s ease;
   overflow-x: hidden;
 }
 
-/* Site-Wide Dark Mode Explicit Overrides */
-html.dark body,
-.dark body {
-  background-color: #121011 !important;
-  color: #F8F6F0 !important;
-}
+@layer components {
+  .eyebrow {
+    font-family: 'Jost', sans-serif;
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: #A58B70;
+  }
 
-html.dark .bg-card,
-.dark .bg-card {
-  background-color: #1A1819 !important;
-  color: #F8F6F0 !important;
-}
+  .btn-editorial-primary {
+    @apply inline-flex items-center justify-center gap-2 bg-[#292820] text-white px-7 py-3.5 text-[11px] font-medium uppercase tracking-[0.18em] border border-[#292820] rounded-none transition-colors duration-200 hover:bg-[#3F3D32] hover:border-[#3F3D32] disabled:opacity-45 disabled:cursor-not-allowed;
+  }
 
-html.dark .bg-background,
-.dark .bg-background {
-  background-color: #121011 !important;
-  color: #F8F6F0 !important;
-}
+  .btn-editorial-secondary {
+    @apply inline-flex items-center justify-center gap-2 bg-transparent text-[#292820] px-7 py-3.5 text-[11px] font-medium uppercase tracking-[0.18em] border border-[#292820] rounded-none transition-colors duration-200 hover:bg-[#292820] hover:text-white disabled:opacity-45 disabled:cursor-not-allowed;
+  }
 
-html.dark .bg-muted,
-.dark .bg-muted {
-  background-color: #221F20 !important;
-}
+  .btn-editorial-subtle {
+    @apply inline-flex items-center justify-center gap-2 bg-[#FFFFFF] text-[#292820] px-5 py-2.5 text-[11px] font-medium uppercase tracking-[0.16em] border border-[#DDD6C8] rounded-none transition-colors duration-200 hover:border-[#292820] disabled:opacity-45 disabled:cursor-not-allowed;
+  }
 
-/* Ultra-subtle borders in dark mode - NO harsh white outlines */
-html.dark .border-border,
-.dark .border-border,
-html.dark [class*="border-border"],
-.dark [class*="border-border"] {
-  border-color: rgba(255, 255, 255, 0.04) !important;
-}
+  .input-editorial {
+    @apply w-full bg-[#FFFFFF] border border-[#D5CEC0] px-4 py-3 text-sm text-[#292820] placeholder-[#8A8579] rounded-none focus:outline-none focus:border-[#292820] focus:ring-0 transition-colors;
+  }
 
-html.dark .divide-border,
-.dark .divide-border,
-html.dark [class*="divide-border"],
-.dark [class*="divide-border"] {
-  border-color: rgba(255, 255, 255, 0.04) !important;
-}
+  .link-editorial {
+    @apply text-[11px] font-medium uppercase tracking-[0.18em] text-[#292820] border-b border-[#292820]/30 pb-0.5 hover:border-[#292820] transition-colors;
+  }
 
-html.dark .text-foreground,
-.dark .text-foreground {
-  color: #F8F6F0 !important;
-}
-
-h1, h2, h3, h4, h5, h6 {
-  font-family: 'Cormorant Garamond', Georgia, serif;
-  letter-spacing: -0.01em;
+  .panel-editorial {
+    @apply bg-[#FFFFFF] border border-[#DDD6C8] rounded-none;
+  }
 }
 
 .material-symbols-outlined {
-  font-family: 'Material Symbols Outlined';
-  font-weight: normal;
-  font-style: normal;
-  font-size: 24px;
-  line-height: 1;
-  letter-spacing: normal;
-  text-transform: none;
-  display: inline-block;
-  white-space: nowrap;
-  word-wrap: normal;
-  direction: ltr;
-  -webkit-font-smoothing: antialiased;
   font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24;
+  vertical-align: middle;
 }
 
-.icon-fill {
-  font-variation-settings: 'FILL' 1, 'wght' 300, 'GRAD' 0, 'opsz' 24 !important;
-}
-
-/* Glassmorphism */
-.glass-nav {
-  background: rgba(250, 248, 245, 0.94);
-  backdrop-filter: blur(20px) saturate(160%);
-  -webkit-backdrop-filter: blur(20px) saturate(160%);
-}
-
-.dark .glass-nav,
-html.dark .glass-nav {
-  background: rgba(18, 16, 17, 0.96) !important;
-  backdrop-filter: blur(20px) saturate(160%);
-  -webkit-backdrop-filter: blur(20px) saturate(160%);
-}
-
-.glass-panel {
-  background: var(--card);
-  backdrop-filter: blur(24px) saturate(140%);
-  -webkit-backdrop-filter: blur(24px) saturate(140%);
-  border: 1px solid var(--border);
-}
-
-/* Eyebrow badge style */
-.eyebrow {
-  letter-spacing: 0.3em;
-  text-transform: uppercase;
-  font-size: 0.72rem;
-  font-weight: 600;
-}
-
-/* Luxury Link underline animation */
-.link-underline {
-  position: relative;
-}
-.link-underline::after {
-  content: "";
-  transform-origin: 100%;
-  background: currentColor;
-  width: 100%;
-  height: 1.5px;
-  transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
-  position: absolute;
-  bottom: -2px;
-  left: 0;
-  transform: scaleX(0);
-}
-.link-underline:hover::after {
-  transform-origin: 0;
-  transform: scaleX(1);
-}
-
-/* ==========================================================================
-   ShimmerButton Keyframe Animations (MagicUI / shadcn)
-   ========================================================================== */
-
-@keyframes spinAround {
-  0% {
-    transform: rotate(0deg);
-  }
-  100% {
-    transform: rotate(360deg);
-  }
-}
-
-.animate-spin-around {
-  animation: spinAround var(--speed, 3s) linear infinite;
-}
-
-@keyframes shimmerBtnSlide {
-  to {
-    transform: translate(calc(100cqw - 100%), 0);
-  }
-}
-
-.animate-shimmer-btn-slide {
-  animation: shimmerBtnSlide var(--speed, 3s) ease-in-out infinite alternate;
-}
-
-/* Secondary Pill Button */
-.btn-pill-secondary {
-  position: relative;
-  overflow: hidden;
-  isolation: isolate;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.65rem;
-  border-radius: 9999px;
-  background: var(--card);
-  border: 1px solid var(--border);
-  color: var(--foreground) !important;
-  padding: 0.85rem 2.25rem;
-  font-family: 'Jost', sans-serif;
-  font-size: 0.74rem;
-  font-weight: 600;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  box-shadow: var(--shadow-soft);
-  transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
-  cursor: pointer;
-}
-
-.btn-pill-secondary * {
-  position: relative;
-  z-index: 2;
-}
-
-.btn-pill-secondary:hover {
-  border-color: #C5A880;
-  color: #C5A880 !important;
-  transform: translateY(-2px);
-  box-shadow: 0 8px 24px -6px rgba(197, 168, 128, 0.25);
-}
-
-.dark .btn-pill-secondary:hover,
-html.dark .btn-pill-secondary:hover {
-  border-color: #D4B996 !important;
-  color: #D4B996 !important;
-  box-shadow: 0 8px 24px -6px rgba(212, 185, 150, 0.25);
-}
-
-/* ==========================================================================
-   Welcome Announcement Bar Smooth Shimmer Animation (No Blinking)
-   ========================================================================== */
-
-@keyframes luxuryBeam {
-  0% {
-    transform: translateX(-100%);
-  }
-  50%, 100% {
-    transform: translateX(100%);
-  }
-}
-
-.animate-luxury-beam {
-  animation: luxuryBeam 5.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-}
-
-/* ==========================================================================
-   Smooth Scroll Reveal Animations (Bottom to Top Smoothness)
-   ========================================================================== */
-
+/* Remove legacy decorative scroll-reveal opacity hiding */
 .reveal-on-scroll {
-  opacity: 0;
-  transform: translateY(32px);
-  transition: opacity 0.85s cubic-bezier(0.16, 1, 0.3, 1), transform 0.85s cubic-bezier(0.16, 1, 0.3, 1);
-  will-change: opacity, transform;
-}
-
-.reveal-on-scroll.is-revealed {
   opacity: 1;
-  transform: translateY(0);
+  transform: none;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .animate-luxury-beam,
-  .animate-spin-around,
-  .animate-shimmer-btn-slide {
-    animation: none !important;
-  }
-  .reveal-on-scroll {
-    opacity: 1 !important;
-    transform: none !important;
-    transition: none !important;
-  }
+/* Flat scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
 }
-
-/* Shadows */
-.shadow-luxe {
-  box-shadow: var(--shadow-luxe);
+::-webkit-scrollbar-track {
+  background: #F7F5F0;
 }
-.shadow-soft {
-  box-shadow: var(--shadow-soft);
+::-webkit-scrollbar-thumb {
+  background: #CFC7B8;
 }
-
-/* Subtle Interactive Card Animation */
-.interactive-card {
-  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s ease;
-}
-.interactive-card:hover {
-  transform: translateY(-4px);
-  box-shadow: var(--shadow-luxe);
-}
-
-.fade-in-up {
-  animation: fadeInUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-@keyframes fadeInUp {
-  from {
-    opacity: 0;
-    transform: translateY(16px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-/* Custom Scrollbar */
-.scrollbar-hide::-webkit-scrollbar {
-  display: none;
-}
-.scrollbar-hide {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
+::-webkit-scrollbar-thumb:hover {
+  background: #A58B70;
 }

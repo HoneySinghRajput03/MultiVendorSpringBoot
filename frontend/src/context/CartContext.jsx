@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import { cartsApi, productsApi } from '../services/api';
+import { cartsApi, getStoredToken } from '../services/api';
 import { getProductImage } from '../components/common/ProductCard';
 
 const CartContext = createContext();
@@ -16,58 +16,6 @@ export const CartProvider = ({ children }) => {
 
   const [toastMessage, setToastMessage] = useState(null);
 
-  // Sync with Spring Boot backend carts on initial load
-  useEffect(() => {
-    async function syncBackendCart() {
-      try {
-        const [cartsRes, productsRes] = await Promise.all([
-          cartsApi.getAll(0, 50),
-          productsApi.getAll(0, 50),
-        ]);
-
-        const backendCarts = cartsRes?.content || (Array.isArray(cartsRes) ? cartsRes : []);
-        const allProducts = productsRes?.content || (Array.isArray(productsRes) ? productsRes : []);
-
-        if (backendCarts.length > 0 && allProducts.length > 0) {
-          const productMap = new Map(allProducts.map((p) => [p.id, p]));
-          const loadedItems = [];
-
-          backendCarts.forEach((cart) => {
-            if (cart.productIds && cart.productIds.length > 0) {
-              cart.productIds.forEach((pId) => {
-                const prod = productMap.get(pId);
-                if (prod) {
-                  const prodStock = prod.stock !== undefined && prod.stock !== null ? prod.stock : 999;
-                  const validQty = Math.max(1, Math.min(prodStock, cart.quantity || 1));
-                  loadedItems.push({
-                    id: cart.id || Date.now() + Math.random(),
-                    backendCartId: cart.id,
-                    productId: prod.id,
-                    productName: prod.productName || prod.name || 'Product',
-                    price: prod.price || 0,
-                    quantity: validQty,
-                    stock: prodStock,
-                    imageUrl: getProductImage(prod),
-                    categoryName: prod.categoryName || 'Atelier Collection',
-                  });
-                }
-              });
-            }
-          });
-
-          if (loadedItems.length > 0) {
-            setCartItems(loadedItems);
-            localStorage.setItem('apnamart-cart', JSON.stringify(loadedItems));
-          }
-        }
-      } catch (err) {
-        console.info('[CartContext] Backend cart sync notice:', err.message);
-      }
-    }
-    syncBackendCart();
-  }, []);
-
-  // Save to local storage whenever cartItems change
   useEffect(() => {
     try {
       localStorage.setItem('apnamart-cart', JSON.stringify(cartItems));
@@ -80,7 +28,7 @@ export const CartProvider = ({ children }) => {
     setToastMessage(message);
     setTimeout(() => {
       setToastMessage(null);
-    }, 3200);
+    }, 3000);
   };
 
   const addToCart = async (product, quantity = 1) => {
@@ -88,14 +36,14 @@ export const CartProvider = ({ children }) => {
     const productName = product.productName || product.name || product.title;
     const price = product.price || 0;
     const imageUrl = getProductImage(product);
-    const categoryName = product.categoryName || product.category || 'Atelier Collection';
+    const categoryName = product.categoryName || product.category || 'Collection';
     const availableStock = product.stock !== undefined && product.stock !== null ? product.stock : 999;
 
     const existingIndex = cartItems.findIndex((item) => item.productId === productId);
     const currentQtyInBag = existingIndex > -1 ? cartItems[existingIndex].quantity : 0;
 
     if (currentQtyInBag >= availableStock) {
-      showToast(`Cannot add more. All ${availableStock} available units are already in your bag.`);
+      showToast(`All ${availableStock} available units are already in your bag.`);
       return;
     }
 
@@ -106,8 +54,8 @@ export const CartProvider = ({ children }) => {
     }
 
     let createdBackendCartId = null;
-    try {
-      if (productId) {
+    if (getStoredToken() && productId) {
+      try {
         const createdCart = await cartsApi.create({
           quantity: safeAddQuantity,
           productIds: [productId],
@@ -115,24 +63,25 @@ export const CartProvider = ({ children }) => {
         if (createdCart && createdCart.id) {
           createdBackendCartId = createdCart.id;
         }
+      } catch (err) {
+        console.info('[CartContext] Cart sync notice:', err.message);
       }
-    } catch (err) {
-      console.info('[CartContext] Cart sync notice:', err.message);
     }
 
     setCartItems((prev) => {
       const idx = prev.findIndex((item) => item.productId === productId);
       if (idx > -1) {
         const updated = [...prev];
-        const newTotalQty = Math.min(availableStock, updated[idx].quantity + safeAddQuantity);
-        updated[idx].quantity = newTotalQty;
-        updated[idx].stock = availableStock;
-        if (createdBackendCartId) {
-          updated[idx].backendCartId = createdBackendCartId;
-        }
+        updated[idx] = {
+          ...updated[idx],
+          quantity: Math.min(availableStock, updated[idx].quantity + safeAddQuantity),
+          stock: availableStock,
+          backendCartId: createdBackendCartId || updated[idx].backendCartId,
+        };
         return updated;
-      } else {
-        const newItem = {
+      }
+      return [
+        {
           id: createdBackendCartId || Date.now(),
           backendCartId: createdBackendCartId,
           productId,
@@ -142,21 +91,21 @@ export const CartProvider = ({ children }) => {
           stock: availableStock,
           imageUrl,
           categoryName,
-        };
-        return [newItem, ...prev];
-      }
+        },
+        ...prev,
+      ];
     });
 
     if (safeAddQuantity < quantity) {
-      showToast(`Added ${safeAddQuantity} × ${productName} (Reached maximum available stock: ${availableStock}).`);
+      showToast(`Added ${safeAddQuantity} × ${productName} (max stock: ${availableStock}).`);
     } else {
-      showToast(`Added ${safeAddQuantity} × ${productName} to shopping bag.`);
+      showToast(`Added ${safeAddQuantity} × ${productName} to your bag.`);
     }
   };
 
   const removeFromCart = async (itemId) => {
     const targetItem = cartItems.find((item) => item.id === itemId);
-    if (targetItem?.backendCartId) {
+    if (targetItem?.backendCartId && getStoredToken()) {
       try {
         await cartsApi.delete(targetItem.backendCartId);
       } catch (err) {
@@ -164,7 +113,7 @@ export const CartProvider = ({ children }) => {
       }
     }
     setCartItems((prev) => prev.filter((item) => item.id !== itemId));
-    showToast('Item removed from shopping bag.');
+    showToast('Item removed from bag.');
   };
 
   const updateQuantity = async (itemId, newQuantity) => {
@@ -182,7 +131,7 @@ export const CartProvider = ({ children }) => {
       clampedQuantity = maxStock;
     }
 
-    if (targetItem?.backendCartId) {
+    if (targetItem?.backendCartId && getStoredToken()) {
       try {
         await cartsApi.update(targetItem.backendCartId, {
           quantity: clampedQuantity,
@@ -205,12 +154,13 @@ export const CartProvider = ({ children }) => {
       localStorage.removeItem('apnamart-cart');
     } catch {}
 
-    // Clean up backend cart records
-    for (const item of currentItems) {
-      if (item.backendCartId) {
-        try {
-          await cartsApi.delete(item.backendCartId);
-        } catch {}
+    if (getStoredToken()) {
+      for (const item of currentItems) {
+        if (item.backendCartId) {
+          try {
+            await cartsApi.delete(item.backendCartId);
+          } catch {}
+        }
       }
     }
   };

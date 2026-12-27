@@ -1,185 +1,108 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
-import { usersApi, customerProfileApi, ordersApi, orderItemsApi } from '../services/api';
+import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import { usersApi, customerProfileApi, ordersApi, getStoredToken } from '../services/api';
+import { useAuth } from './AuthContext';
 
 const UserContext = createContext();
 
 export const UserProvider = ({ children }) => {
-  const [user, setUser] = useState({
-    id: 2,
-    firstName: 'Honeyraj',
-    lastName: 'Singh Thakur',
-    email: 'rjpthoney99@gmail.com',
-    password: '6778',
-    phone: '09399826817',
-    role: 'PATRON',
-  });
+  const { authUser, setAuthUser } = useAuth();
   const [profile, setProfile] = useState(null);
   const [orders, setOrders] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
 
-  // Sync user profile & orders on mount (strictly GET requests only)
-  useEffect(() => {
-    async function loadData() {
-      setLoading(true);
-
-      // 1. Fetch real active user from Spring Boot database
-      try {
-        const allUsers = await usersApi.getAll(0, 5);
-        if (allUsers && allUsers.content && allUsers.content.length > 0) {
-          setUser(allUsers.content[0]);
-        }
-      } catch (err) {
-        console.info('[UserContext] Users query info:', err.message);
-      }
-
-      // 2. Fetch real active customer profile from Spring Boot database
-      try {
-        const allProfiles = await customerProfileApi.getAll(0, 5);
-        if (allProfiles && allProfiles.content && allProfiles.content.length > 0) {
-          setProfile(allProfiles.content[0]);
-        }
-      } catch (err) {
-        console.info('[UserContext] Profile query info:', err.message);
-      }
-
-      // 3. Fetch real orders from Spring Boot database
-      try {
-        const ordersRes = await ordersApi.getAll(0, 20);
-        if (ordersRes && ordersRes.content) {
-          setOrders(ordersRes.content);
-        }
-      } catch (err) {
-        console.info('[UserContext] Orders query info:', err.message);
-      }
-
+  const loadUserData = useCallback(async () => {
+    if (!authUser || !getStoredToken()) {
+      setProfile(null);
+      setOrders([]);
+      return;
+    }
+    setLoading(true);
+    try {
+      const [profilesRes, ordersRes] = await Promise.all([
+        customerProfileApi.getAll(0, 20),
+        ordersApi.getByCustomer(authUser.id),
+      ]);
+      const allProfiles = profilesRes?.content || [];
+      const mine = allProfiles.find((p) => Number(p.userId) === Number(authUser.id)) || null;
+      setProfile(mine);
+      setOrders(Array.isArray(ordersRes) ? ordersRes : []);
+    } catch (err) {
+      console.info('[UserContext] Load notice:', err.message);
+    } finally {
       setLoading(false);
     }
-    loadData();
-  }, []);
+  }, [authUser]);
+
+  useEffect(() => {
+    loadUserData();
+  }, [loadUserData]);
 
   const createNewOrder = async (cartItems, totalAmount) => {
     const today = new Date().toISOString().split('T')[0];
     const orderPayload = {
       orderDate: today,
-      totalAmount: totalAmount,
+      totalAmount,
+      customerId: authUser?.id || null,
+      items: (cartItems || [])
+        .filter((item) => item.productId)
+        .map((item) => ({
+          productId: item.productId,
+          quantity: item.quantity,
+          price: item.price,
+        })),
     };
 
-    try {
-      const createdOrder = await ordersApi.create(orderPayload);
-      if (createdOrder && createdOrder.id) {
-        // Persist OrderItems for each item in the shopping bag
-        if (cartItems && cartItems.length > 0) {
-          for (const item of cartItems) {
-            try {
-              await orderItemsApi.create({
-                orderId: createdOrder.id,
-                productId: item.productId,
-                quantity: item.quantity,
-                price: item.price,
-              });
-            } catch (itemErr) {
-              console.info('[UserContext] OrderItem persistence notice:', itemErr.message);
-            }
-          }
-        }
-
-        setOrders((prev) => [createdOrder, ...prev]);
-        return createdOrder;
-      }
-    } catch {
-      const localOrder = {
-        id: Date.now(),
-        orderDate: today,
-        totalAmount: totalAmount,
-      };
-      setOrders((prev) => [localOrder, ...prev]);
-      return localOrder;
+    const createdOrder = await ordersApi.create(orderPayload);
+    if (createdOrder && createdOrder.id) {
+      setOrders((prev) => [createdOrder, ...prev]);
     }
+    return createdOrder;
   };
 
   const updateUserProfile = async (updatedData) => {
+    if (!authUser?.id) {
+      throw new Error('Please sign in to update your profile.');
+    }
     const userPayload = {
-      id: user?.id || 2,
-      firstName: updatedData.firstName !== undefined ? updatedData.firstName.trim() : (user?.firstName || ''),
-      lastName: updatedData.lastName !== undefined ? updatedData.lastName.trim() : (user?.lastName || ''),
-      email: updatedData.email !== undefined ? updatedData.email.trim() : (user?.email || ''),
-      password: user?.password || '6778',
-      phone: updatedData.phone !== undefined ? updatedData.phone.trim() : (user?.phone || ''),
+      firstName: updatedData.firstName !== undefined ? updatedData.firstName.trim() : authUser.firstName,
+      lastName: updatedData.lastName !== undefined ? updatedData.lastName.trim() : authUser.lastName,
+      email: updatedData.email !== undefined ? updatedData.email.trim() : authUser.email,
+      phone: updatedData.phone !== undefined ? updatedData.phone.trim() : authUser.phone,
     };
-
-    // 1. Update User entity on Spring Boot
-    if (userPayload.id) {
-      const updated = await usersApi.update(userPayload.id, userPayload);
-      if (updated && updated.id) {
-        setUser(updated);
-      }
-    } else {
-      const created = await usersApi.create(userPayload);
-      if (created && created.id) {
-        setUser(created);
-      }
+    const updatedUser = await usersApi.update(authUser.id, userPayload);
+    if (updatedUser && updatedUser.id) {
+      setAuthUser(updatedUser);
     }
 
-    // 2. Update Customer Profile info (ensure valid userId is attached)
-    if (updatedData.address || updatedData.city || updatedData.pincode || updatedData.state) {
+    if (updatedData.address !== undefined || updatedData.city !== undefined || updatedData.state !== undefined || updatedData.pincode !== undefined) {
       const profilePayload = {
-        id: profile?.id,
-        address: updatedData.address || profile?.address || '',
-        city: updatedData.city || profile?.city || '',
-        state: updatedData.state || profile?.state || '',
-        pincode: updatedData.pincode || profile?.pincode || '',
-        userId: user?.id || profile?.userId || 2,
+        address: updatedData.address || '',
+        city: updatedData.city || '',
+        state: updatedData.state || '',
+        pincode: updatedData.pincode || '',
+        userId: authUser.id,
       };
-
-      try {
-        if (profilePayload.id) {
-          const updatedP = await customerProfileApi.update(profilePayload.id, profilePayload);
-          if (updatedP && updatedP.id) {
-            setProfile(updatedP);
-          }
-        } else {
-          const createdP = await customerProfileApi.create(profilePayload);
-          if (createdP && createdP.id) {
-            setProfile(createdP);
-          }
-        }
-      } catch (err) {
-        console.error('[UserContext] Failed to update customer profile:', err.message);
-      }
-    }
-  };
-
-  const addAddress = async (newAddress) => {
-    const profilePayload = {
-      address: newAddress.street || newAddress.address || '',
-      city: newAddress.city || '',
-      state: newAddress.state || '',
-      pincode: newAddress.zipCode || newAddress.pincode || '',
-      userId: user?.id || 2,
-    };
-
-    try {
-      const created = await customerProfileApi.create(profilePayload);
-      if (created && created.id) {
-        setProfile(created);
+      if (profile?.id) {
+        const updatedProfile = await customerProfileApi.update(profile.id, profilePayload);
+        setProfile(updatedProfile);
       } else {
-        setProfile(profilePayload);
+        const createdProfile = await customerProfileApi.create(profilePayload);
+        setProfile(createdProfile);
       }
-    } catch {
-      setProfile(profilePayload);
     }
+    return updatedUser;
   };
 
   return (
     <UserContext.Provider
       value={{
-        user,
+        user: authUser,
         profile,
         orders,
         loading,
         createNewOrder,
         updateUserProfile,
-        addAddress,
+        refreshUserData: loadUserData,
       }}
     >
       {children}
@@ -188,9 +111,9 @@ export const UserProvider = ({ children }) => {
 };
 
 export const useUser = () => {
-  const context = useContext(UserContext);
-  if (!context) {
+  const ctx = useContext(UserContext);
+  if (!ctx) {
     throw new Error('useUser must be used within a UserProvider');
   }
-  return context;
+  return ctx;
 };

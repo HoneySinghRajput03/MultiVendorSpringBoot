@@ -6,73 +6,63 @@ export default {
     "./index.html",
     "./src/**/*.{js,ts,jsx,tsx}",
   ],
-  darkMode: "class",
   theme: {
     extend: {
       colors: {
-        background: "var(--background)",
-        foreground: "var(--foreground)",
+        ivory: "#F7F5F0",
+        beige: "#E9E4DA",
+        charcoal: "#292820",
+        olive: "#777B65",
+        taupe: "#A58B70",
+        background: "#F7F5F0",
+        foreground: "#292820",
         card: {
-          DEFAULT: "var(--card)",
-          foreground: "var(--card-foreground)"
+          DEFAULT: "#FFFFFF",
+          foreground: "#292820",
         },
         popover: {
-          DEFAULT: "var(--popover)",
-          foreground: "var(--popover-foreground)"
+          DEFAULT: "#FFFFFF",
+          foreground: "#292820",
         },
         primary: {
-          DEFAULT: "var(--primary)",
-          foreground: "var(--primary-foreground)"
+          DEFAULT: "#292820",
+          foreground: "#FFFFFF",
         },
         secondary: {
-          DEFAULT: "var(--secondary)",
-          foreground: "var(--secondary-foreground)"
+          DEFAULT: "#E9E4DA",
+          foreground: "#292820",
         },
         muted: {
-          DEFAULT: "var(--muted)",
-          foreground: "var(--muted-foreground)"
+          DEFAULT: "#E9E4DA",
+          foreground: "#6B675B",
         },
         accent: {
-          DEFAULT: "var(--accent)",
-          foreground: "var(--accent-foreground)"
+          DEFAULT: "#A58B70",
+          foreground: "#FFFFFF",
         },
         destructive: {
-          DEFAULT: "var(--destructive)",
-          foreground: "var(--destructive-foreground)"
+          DEFAULT: "#8F3A32",
+          foreground: "#FFFFFF",
         },
-        border: "var(--border)",
-        input: "var(--input)",
-        ring: "var(--ring)",
-        gold: {
-          DEFAULT: "var(--gold)",
-          soft: "var(--gold-soft)"
-        },
-        blush: "var(--blush)",
+        border: "#DDD6C8",
+        input: "#D5CEC0",
+        ring: "#777B65",
       },
       fontFamily: {
         sans: ["'Jost'", "ui-sans-serif", "system-ui", "sans-serif"],
         display: ["'Cormorant Garamond'", "Georgia", "serif"],
       },
       borderRadius: {
-        DEFAULT: "var(--radius)",
-        md: "calc(var(--radius) - 2px)",
-        lg: "var(--radius)",
-        xl: "calc(var(--radius) + 4px)",
-        "2xl": "calc(var(--radius) + 8px)",
-        "3xl": "1rem",
-        full: "9999px"
+        none: "0px",
+        sm: "2px",
+        DEFAULT: "2px",
+        md: "2px",
+        lg: "2px",
       },
       spacing: {
-        unit: "8px",
         "section-gap": "88px",
-        gutter: "28px",
-        "margin-mobile": "20px",
-        "margin-desktop": "48px",
-        "container-max": "100%"
       },
     },
   },
-  plugins: [
-    formsPlugin,
-  ],
-}
+  plugins: [formsPlugin],
+};

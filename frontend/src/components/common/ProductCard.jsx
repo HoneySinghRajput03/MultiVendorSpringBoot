@@ -1,13 +1,15 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { useCart } from '../../context/CartContext';
-import { ShimmerButton } from '@/components/ui/shimmer-button';
+import { useAuth } from '../../context/AuthContext';
 
-// Curated high-resolution images matching user-provided product photography
 export const getProductImage = (product) => {
   const name = (product?.productName || product?.name || '').toLowerCase();
   const cat = (product?.categoryName || product?.category || '').toLowerCase();
 
+  if (product?.imageUrl && product.imageUrl.trim()) {
+    return product.imageUrl;
+  }
   if (name.includes('iphone 15 pro') || (name.includes('iphone') && cat.includes('mobile'))) {
     return '/images/iphone-15-pro.jpg';
   }
@@ -21,11 +23,12 @@ export const getProductImage = (product) => {
     return '/images/noise-colorfit-pro-5.jpg';
   }
 
-  return product?.imageUrl || product?.image || '/images/iphone-15-pro.jpg';
+  return '/images/iphone-15-pro.jpg';
 };
 
 export const ProductCard = ({ product }) => {
   const { addToCart } = useCart();
+  const { isInWishlist, toggleWishlist } = useAuth();
 
   const handleQuickAdd = (e) => {
     e.preventDefault();
@@ -33,53 +36,93 @@ export const ProductCard = ({ product }) => {
     addToCart(product, 1);
   };
 
+  const handleWishlist = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    toggleWishlist(product.id);
+  };
+
   const name = product.productName || product.name || product.title;
   const image = getProductImage(product);
-  const category = product.categoryName || product.category || 'Atelier Collection';
+  const category = product.categoryName || product.category || 'Collection';
   const price = product.price || 0;
+  const stock = product.stock !== undefined && product.stock !== null ? product.stock : 0;
+  const wished = isInWishlist(product.id);
 
   return (
-    <div className="group block relative bg-card dark:bg-[#1A1819] rounded-md overflow-hidden border border-border/40 dark:border-white/[0.05] hover:border-[#C5A880]/50 dark:hover:border-[#D4B996]/50 transition-all duration-300 shadow-soft hover:shadow-luxe">
-      <Link to={`/products/${product.id}`} className="block">
-        {/* Product Portrait Container (3:4 ratio) */}
-        <div className="aspect-[3/4] relative overflow-hidden bg-muted">
+    <article className="group flex flex-col bg-[#FFFFFF] border border-[#E9E4DA] hover:border-[#A58B70] transition-colors duration-200">
+      <Link to={`/products/${product.id}`} className="block relative">
+        <div className="aspect-[3/4] relative overflow-hidden bg-[#E9E4DA]">
           <img
             src={image}
             alt={name}
-            className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700 ease-out"
+            className="w-full h-full object-cover object-center group-hover:scale-[1.03] transition-transform duration-500 ease-out"
             loading="lazy"
           />
 
-          {/* Category Badge - Crystal Clear, High-Contrast Visibility in BOTH Light & Dark Modes */}
-          <div className="absolute top-3 left-3 bg-[#FAF8F5]/95 dark:bg-[#1A1819]/95 text-[#1E1B1C] dark:text-[#F8F6F0] border border-black/15 dark:border-white/15 px-3 py-1 rounded-full text-[0.62rem] tracking-[0.22em] font-bold uppercase z-10 shadow-md backdrop-blur-md">
-            {category}
-          </div>
-
-          {/* Quick Add Action (Bag Icon Only) */}
-          <div className="absolute right-3 bottom-3 opacity-0 group-hover:opacity-100 transition-all duration-300 transform translate-y-2 group-hover:translate-y-0 z-20">
-            <ShimmerButton
-              onClick={handleQuickAdd}
-              aria-label="Add to shopping bag"
-              className="!w-10 !h-10 !p-0 !rounded-full shadow-luxe flex items-center justify-center"
+          {/* Flat editorial wishlist trigger */}
+          <button
+            type="button"
+            onClick={handleWishlist}
+            aria-label={wished ? 'Remove from wishlist' : 'Save to wishlist'}
+            className={`absolute top-3 right-3 w-9 h-9 bg-[#FFFFFF] border flex items-center justify-center transition-colors ${
+              wished
+                ? 'border-[#292820] text-[#292820]'
+                : 'border-[#DDD6C8] text-[#6B675B] hover:border-[#292820] hover:text-[#292820]'
+            }`}
+          >
+            <span
+              className="material-symbols-outlined text-[18px]"
+              style={{ fontVariationSettings: wished ? "'FILL' 1, 'wght' 300" : "'FILL' 0, 'wght' 300" }}
             >
-              <span className="material-symbols-outlined text-[19px]">shopping_bag</span>
-            </ShimmerButton>
-          </div>
-        </div>
+              favorite
+            </span>
+          </button>
 
-        {/* Product Meta */}
-        <div className="p-4 text-center">
-          <p className="eyebrow text-muted-foreground dark:text-[#9E9895] mb-1 text-[0.62rem] tracking-[0.24em]">
-            {category}
-          </p>
-          <h3 className="font-display text-[1.15rem] leading-snug text-foreground mb-1.5 line-clamp-1 group-hover:text-[#C5A880] dark:group-hover:text-[#D4B996] transition-colors font-medium">
-            {name}
-          </h3>
-          <p className="font-display text-lg font-semibold text-[#C5A880] dark:text-[#D4B996]">
-            ₹{price.toLocaleString('en-IN')}
-          </p>
+          {stock === 0 && (
+            <div className="absolute bottom-0 inset-x-0 bg-[#292820]/85 text-[#F7F5F0] text-center py-1.5 text-[10px] uppercase tracking-[0.2em]">
+              Sold Out
+            </div>
+          )}
         </div>
       </Link>
-    </div>
+
+      <div className="p-4 flex flex-col flex-grow justify-between gap-3">
+        <div>
+          <div className="flex items-center justify-between gap-2 mb-1">
+            <span className="text-[10px] uppercase tracking-[0.18em] text-[#777B65] truncate">
+              {category}
+            </span>
+            {product.vendorId && product.vendorName && (
+              <Link
+                to={`/vendors/${product.vendorId}`}
+                className="text-[10px] uppercase tracking-[0.14em] text-[#A58B70] hover:text-[#292820] truncate"
+              >
+                {product.vendorName}
+              </Link>
+            )}
+          </div>
+          <Link to={`/products/${product.id}`}>
+            <h3 className="font-display text-[1.2rem] leading-snug text-[#292820] font-medium line-clamp-1 hover:text-[#777B65] transition-colors">
+              {name}
+            </h3>
+          </Link>
+        </div>
+
+        <div className="flex items-center justify-between pt-2 border-t border-[#E9E4DA]">
+          <span className="text-sm font-medium text-[#292820] tracking-[0.02em]">
+            ₹{price.toLocaleString('en-IN')}
+          </span>
+          <button
+            type="button"
+            onClick={handleQuickAdd}
+            disabled={stock === 0}
+            className="text-[10px] font-medium uppercase tracking-[0.18em] text-[#292820] border-b border-[#292820]/40 hover:border-[#292820] pb-0.5 transition-colors disabled:opacity-35 disabled:cursor-not-allowed"
+          >
+            {stock === 0 ? 'Unavailable' : 'Add to Bag'}
+          </button>
+        </div>
+      </div>
+    </article>
   );
 };

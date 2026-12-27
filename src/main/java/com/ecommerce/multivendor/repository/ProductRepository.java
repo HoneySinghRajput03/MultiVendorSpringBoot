@@ -1,8 +1,13 @@
 package com.ecommerce.multivendor.repository;
 
+import java.util.Optional;
+
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import com.ecommerce.multivendor.entity.Product;
@@ -11,5 +16,70 @@ import com.ecommerce.multivendor.entity.Product;
 public interface ProductRepository extends JpaRepository<Product, Long> {
 
 	Page<Product> findByProductNameContainingIgnoreCase(String keyword, Pageable pageable);
+
+	@Query(
+		value = "SELECT p FROM Product p LEFT JOIN FETCH p.category LEFT JOIN FETCH p.vendor",
+		countQuery = "SELECT COUNT(p) FROM Product p"
+	)
+	Page<Product> findAllWithRelations(Pageable pageable);
+
+	@Query(
+		value = "SELECT p FROM Product p LEFT JOIN FETCH p.category LEFT JOIN FETCH p.vendor WHERE LOWER(p.productName) LIKE LOWER(CONCAT('%', :keyword, '%'))",
+		countQuery = "SELECT COUNT(p) FROM Product p WHERE LOWER(p.productName) LIKE LOWER(CONCAT('%', :keyword, '%'))"
+	)
+	Page<Product> searchWithRelations(@Param("keyword") String keyword, Pageable pageable);
+
+	@Query(
+		value = "SELECT p FROM Product p LEFT JOIN FETCH p.category LEFT JOIN FETCH p.vendor WHERE p.vendor.id = :vendorId",
+		countQuery = "SELECT COUNT(p) FROM Product p WHERE p.vendor.id = :vendorId"
+	)
+	Page<Product> findByVendorIdWithRelations(@Param("vendorId") Long vendorId, Pageable pageable);
+
+	@Query(
+		value = "SELECT p FROM Product p LEFT JOIN FETCH p.category LEFT JOIN FETCH p.vendor "
+			+ "WHERE (:categoryId IS NULL OR p.category.id = :categoryId) "
+			+ "AND (:minPrice IS NULL OR p.price >= :minPrice) "
+			+ "AND (:maxPrice IS NULL OR p.price <= :maxPrice) "
+			+ "AND (:keyword IS NULL OR LOWER(p.productName) LIKE LOWER(CONCAT('%', :keyword, '%')))",
+		countQuery = "SELECT COUNT(p) FROM Product p "
+			+ "WHERE (:categoryId IS NULL OR p.category.id = :categoryId) "
+			+ "AND (:minPrice IS NULL OR p.price >= :minPrice) "
+			+ "AND (:maxPrice IS NULL OR p.price <= :maxPrice) "
+			+ "AND (:keyword IS NULL OR LOWER(p.productName) LIKE LOWER(CONCAT('%', :keyword, '%')))"
+	)
+	Page<Product> filterProducts(
+			@Param("categoryId") Long categoryId,
+			@Param("minPrice") Double minPrice,
+			@Param("maxPrice") Double maxPrice,
+			@Param("keyword") String keyword,
+			Pageable pageable);
+
+	@Query(
+		value = "SELECT * FROM product WHERE is_deleted = true ORDER BY id DESC",
+		countQuery = "SELECT COUNT(*) FROM product WHERE is_deleted = true",
+		nativeQuery = true
+	)
+	Page<Product> findAllInactiveProducts(Pageable pageable);
+
+	@Query(
+		value = "SELECT * FROM product ORDER BY id DESC",
+		countQuery = "SELECT COUNT(*) FROM product",
+		nativeQuery = true
+	)
+	Page<Product> findAllProductsIncludingDeleted(Pageable pageable);
+
+	@Query(value = "SELECT * FROM product WHERE id = :id", nativeQuery = true)
+	Optional<Product> findByIdIncludingDeleted(@Param("id") Long id);
+
+	@Modifying(clearAutomatically = true, flushAutomatically = true)
+	@Query(value = "UPDATE product SET is_deleted = false WHERE id = :id", nativeQuery = true)
+	int restoreById(@Param("id") Long id);
+
+	@Modifying(clearAutomatically = true, flushAutomatically = true)
+	@Query(value = "UPDATE product SET is_deleted = :deleted WHERE id = :id", nativeQuery = true)
+	int updateAvailability(@Param("id") Long id, @Param("deleted") boolean deleted);
+
+	@Query(value = "SELECT COUNT(*) FROM product WHERE is_deleted = true", nativeQuery = true)
+	long countInactiveProducts();
 
 }
