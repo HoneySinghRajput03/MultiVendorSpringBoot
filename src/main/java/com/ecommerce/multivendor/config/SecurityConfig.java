@@ -37,9 +37,9 @@ public class SecurityConfig {
 				.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED))
 			)
 			.authorizeHttpRequests(auth -> auth
-				// Preflight & public health/docs
+				// Preflight & public health/docs/error
 				.requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-				.requestMatchers("/health", "/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**").permitAll()
+				.requestMatchers("/error", "/health", "/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**").permitAll()
 
 				// Auth endpoints
 				.requestMatchers(HttpMethod.POST, "/auth/register", "/auth/login").permitAll()

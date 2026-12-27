@@ -36,25 +36,6 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
 	Page<Product> findByVendorIdWithRelations(@Param("vendorId") Long vendorId, Pageable pageable);
 
 	@Query(
-		value = "SELECT p FROM Product p LEFT JOIN FETCH p.category LEFT JOIN FETCH p.vendor "
-			+ "WHERE (:categoryId IS NULL OR p.category.id = :categoryId) "
-			+ "AND (:minPrice IS NULL OR p.price >= :minPrice) "
-			+ "AND (:maxPrice IS NULL OR p.price <= :maxPrice) "
-			+ "AND (:keyword IS NULL OR LOWER(p.productName) LIKE LOWER(CONCAT('%', :keyword, '%')))",
-		countQuery = "SELECT COUNT(p) FROM Product p "
-			+ "WHERE (:categoryId IS NULL OR p.category.id = :categoryId) "
-			+ "AND (:minPrice IS NULL OR p.price >= :minPrice) "
-			+ "AND (:maxPrice IS NULL OR p.price <= :maxPrice) "
-			+ "AND (:keyword IS NULL OR LOWER(p.productName) LIKE LOWER(CONCAT('%', :keyword, '%')))"
-	)
-	Page<Product> filterProducts(
-			@Param("categoryId") Long categoryId,
-			@Param("minPrice") Double minPrice,
-			@Param("maxPrice") Double maxPrice,
-			@Param("keyword") String keyword,
-			Pageable pageable);
-
-	@Query(
 		value = "SELECT * FROM product WHERE is_deleted = true ORDER BY id DESC",
 		countQuery = "SELECT COUNT(*) FROM product WHERE is_deleted = true",
 		nativeQuery = true

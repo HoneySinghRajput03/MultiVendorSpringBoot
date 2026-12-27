@@ -1,10 +1,16 @@
 package com.ecommerce.multivendor.service;
 
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.CachePut;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -19,7 +25,10 @@ import com.ecommerce.multivendor.repository.CategoryRepository;
 import com.ecommerce.multivendor.repository.ProductRepository;
 import com.ecommerce.multivendor.repository.VendorRepository;
 
+import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityNotFoundException;
+import jakarta.persistence.PersistenceContext;
+import jakarta.persistence.TypedQuery;
 
 @Service
 public class ProductService {
@@ -32,6 +41,9 @@ public class ProductService {
 
 	@Autowired
 	private VendorRepository vendorRepo;
+
+	@PersistenceContext
+	private EntityManager entityManager;
 
 	@Transactional
 	public ProductDTO addProduct(ProductDTO dto) {
@@ -77,16 +89,53 @@ public class ProductService {
 			String sortBy,
 			int page,
 			int size) {
-		org.springframework.data.domain.Sort sort = switch (sortBy != null ? sortBy : "") {
-			case "price_asc" -> org.springframework.data.domain.Sort.by("price").ascending();
-			case "price_desc" -> org.springframework.data.domain.Sort.by("price").descending();
-			case "newest" -> org.springframework.data.domain.Sort.by("id").descending();
-			case "name_asc" -> org.springframework.data.domain.Sort.by("productName").ascending();
-			default -> org.springframework.data.domain.Sort.by("id").descending();
+		List<String> clauses = new ArrayList<>();
+		Map<String, Object> params = new HashMap<>();
+
+		if (categoryId != null) {
+			clauses.add("p.category.id = :categoryId");
+			params.put("categoryId", categoryId);
+		}
+		if (minPrice != null) {
+			clauses.add("p.price >= :minPrice");
+			params.put("minPrice", minPrice);
+		}
+		if (maxPrice != null) {
+			clauses.add("p.price <= :maxPrice");
+			params.put("maxPrice", maxPrice);
+		}
+		if (keyword != null && !keyword.isBlank()) {
+			clauses.add("LOWER(p.productName) LIKE :keyword");
+			params.put("keyword", "%" + keyword.trim().toLowerCase() + "%");
+		}
+
+		String whereClause = clauses.isEmpty() ? "" : " WHERE " + String.join(" AND ", clauses);
+		String orderBy = switch (sortBy != null ? sortBy : "") {
+			case "price_asc" -> " ORDER BY p.price ASC, p.id DESC";
+			case "price_desc" -> " ORDER BY p.price DESC, p.id DESC";
+			case "name_asc" -> " ORDER BY p.productName ASC, p.id DESC";
+			default -> " ORDER BY p.id DESC";
 		};
-		Pageable pageable = PageRequest.of(page, size, sort);
-		String normalizedKeyword = (keyword != null && !keyword.isBlank()) ? keyword.trim() : null;
-		return repo.filterProducts(categoryId, minPrice, maxPrice, normalizedKeyword, pageable).map(this::toDTO);
+
+		TypedQuery<Product> dataQuery = entityManager.createQuery(
+				"SELECT p FROM Product p LEFT JOIN FETCH p.category LEFT JOIN FETCH p.vendor" + whereClause + orderBy,
+				Product.class);
+		TypedQuery<Long> countQuery = entityManager.createQuery(
+				"SELECT COUNT(p) FROM Product p" + whereClause,
+				Long.class);
+
+		params.forEach((k, v) -> {
+			dataQuery.setParameter(k, v);
+			countQuery.setParameter(k, v);
+		});
+
+		Pageable pageable = PageRequest.of(Math.max(0, page), Math.max(1, size));
+		dataQuery.setFirstResult((int) pageable.getOffset());
+		dataQuery.setMaxResults(pageable.getPageSize());
+
+		List<ProductDTO> content = dataQuery.getResultList().stream().map(this::toDTO).toList();
+		long total = countQuery.getSingleResult();
+		return new PageImpl<>(content, pageable, total);
 	}
 
 	@Transactional(readOnly = true)
