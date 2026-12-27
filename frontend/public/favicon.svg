@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="ApnaMart">
+  <!-- Rounded Warm Ivory Tile -->
+  <rect x="2" y="2" width="124" height="124" rx="28" fill="#F7F5F0" stroke="#DDD6C8" stroke-width="2" />
+
+  <!-- Bold Symmetric Charcoal Letter 'A' -->
+  <polygon points="75,24 110,98 94,98 75,54 64,78 51,78" fill="#292820" />
+  <rect x="57" y="70" width="35" height="11" fill="#292820" />
+
+  <!-- Clean Ivory Cutout Separating Cart Through 'A' -->
+  <polygon points="32,53 74,53 69,63 32,63" fill="#F7F5F0" />
+  <polygon points="34,74 86,74 86,84 34,84" fill="#F7F5F0" />
+
+  <!-- Cart Handle (Charcoal) -->
+  <path d="M21 44 H35 L43 72 H82" fill="none" stroke="#292820" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" />
+
+  <!-- Integrated Cart Basket Bar (Muted Olive) -->
+  <path d="M41 58 H76" fill="none" stroke="#777B65" stroke-width="7" stroke-linecap="round" />
+  <path d="M43 72 H82" fill="none" stroke="#777B65" stroke-width="7" stroke-linecap="round" />
+  <path d="M35 44 L43 72" fill="none" stroke="#777B65" stroke-width="7" stroke-linecap="round" />
+
+  <!-- Two Charcoal Cart Wheels -->
+  <circle cx="51" cy="94" r="6.5" fill="#292820" />
+  <circle cx="75" cy="94" r="6.5" fill="#292820" />
+</svg>
