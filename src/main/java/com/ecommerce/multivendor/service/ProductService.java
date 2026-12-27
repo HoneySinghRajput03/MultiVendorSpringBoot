@@ -11,6 +11,7 @@ import com.ecommerce.multivendor.entity.Category;
 import com.ecommerce.multivendor.entity.Product;
 import com.ecommerce.multivendor.repository.CategoryRepository;
 import com.ecommerce.multivendor.repository.ProductRepository;
+import jakarta.persistence.EntityNotFoundException;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.CachePut;
 import org.springframework.cache.annotation.Cacheable;
@@ -40,19 +41,7 @@ public class ProductService {
 
 		Product saved = repo.save(product);
 
-		ProductDTO response = new ProductDTO();
-
-		response.setId(saved.getId());
-		response.setProductName(saved.getProductName());
-		response.setPrice(saved.getPrice());
-		response.setStock(saved.getStock());
-		response.setDescription(saved.getDescription());
-		response.setCategoryId(saved.getCategory().getId());
-		response.setCategoryName(saved.getCategory().getCategoryName());
-		response.setImageUrl(saved.getImageUrl());
-
-
-		return response;
+		return toDTO(saved);
 	}
 
 	public Page<ProductDTO> getAllProducts(int page, int size) {
@@ -61,20 +50,7 @@ public class ProductService {
 
 		Page<Product> products = repo.findAll(pageable);
 
-		return products.map(product -> {
-
-			ProductDTO dto = new ProductDTO();
-
-			dto.setId(product.getId());
-			dto.setProductName(product.getProductName());
-			dto.setPrice(product.getPrice());
-			dto.setStock(product.getStock());
-			dto.setDescription(product.getDescription());
-			dto.setCategoryId(product.getCategory().getId());
-			dto.setCategoryName(product.getCategory().getCategoryName());
-		    dto.setImageUrl(product.getImageUrl());
-			return dto;
-		});
+		return products.map(this::toDTO);
 	}
 	
 	
@@ -85,21 +61,7 @@ public class ProductService {
 		Page<Product> products =
 				repo.findByProductNameContainingIgnoreCase(keyword, pageable);
 
-		return products.map(product -> {
-
-			ProductDTO dto = new ProductDTO();
-
-			dto.setId(product.getId());
-			dto.setProductName(product.getProductName());
-			dto.setPrice(product.getPrice());
-			dto.setStock(product.getStock());
-			dto.setDescription(product.getDescription());
-			dto.setImageUrl(product.getImageUrl());
-			dto.setCategoryId(product.getCategory().getId());
-			dto.setCategoryName(product.getCategory().getCategoryName());
-
-			return dto;
-		});
+		return products.map(this::toDTO);
 	}
 	
 
@@ -108,17 +70,7 @@ public class ProductService {
 
 		Product product = repo.findById(id).orElseThrow(() -> new RuntimeException("Product not found : " + id));
 
-		ProductDTO dto = new ProductDTO();
-
-		dto.setId(product.getId());
-		dto.setProductName(product.getProductName());
-		dto.setPrice(product.getPrice());
-		dto.setStock(product.getStock());
-		dto.setDescription(product.getDescription());
-		dto.setCategoryId(product.getCategory().getId());
-		dto.setCategoryName(product.getCategory().getCategoryName());
-		dto.setImageUrl(product.getImageUrl());
-		return dto;
+		return toDTO(product);
 	}
 
 	@CachePut(value = "products", key = "#id")
@@ -137,18 +89,29 @@ public class ProductService {
 
 		Product updated = repo.save(product);
 
-		ProductDTO response = new ProductDTO();
+		return toDTO(updated);
+	}
 
-		response.setId(updated.getId());
-		response.setProductName(updated.getProductName());
-		response.setPrice(updated.getPrice());
-		response.setStock(updated.getStock());
-		response.setDescription(updated.getDescription());
-		response.setCategoryId(updated.getCategory().getId());
-		response.setCategoryName(updated.getCategory().getCategoryName());
-		response.setImageUrl(updated.getImageUrl());
+	private ProductDTO toDTO(Product product) {
+		ProductDTO dto = new ProductDTO();
 
-		return response;
+		dto.setId(product.getId());
+		dto.setProductName(product.getProductName());
+		dto.setPrice(product.getPrice());
+		dto.setStock(product.getStock());
+		dto.setDescription(product.getDescription());
+		dto.setImageUrl(product.getImageUrl());
+
+		if (product.getCategory() != null) {
+			dto.setCategoryId(product.getCategory().getId());
+			try {
+				dto.setCategoryName(product.getCategory().getCategoryName());
+			} catch (EntityNotFoundException ex) {
+				dto.setCategoryName(null);
+			}
+		}
+
+		return dto;
 	}
 
 	@CacheEvict(value = "products", key = "#id")

@@ -21,6 +21,14 @@ public class UserService {
 
 	public UserDTO addUser(UserDTO dto) {
 
+		if (dto.getEmail() != null && repo.findByEmail(dto.getEmail()).isPresent()) {
+			throw new IllegalArgumentException("Email is already registered.");
+		}
+
+		if (dto.getFirstName() != null && repo.findByFirstName(dto.getFirstName()).isPresent()) {
+			throw new IllegalArgumentException("This name is already in use.");
+		}
+
 		User user = new User();
 
 		user.setFirstName(dto.getFirstName());
@@ -86,10 +94,30 @@ public class UserService {
 
 		User user = repo.findById(id).orElseThrow(() -> new RuntimeException("User not found : " + id));
 
+		// Check if another user already has the same email
+		if (dto.getEmail() != null) {
+			repo.findByEmail(dto.getEmail()).ifPresent(existingUser -> {
+				if (!existingUser.getId().equals(id)) {
+					throw new IllegalArgumentException("Email is already registered.");
+				}
+			});
+		}
+
+		// Check if another user already has the same firstName
+		if (dto.getFirstName() != null) {
+			repo.findByFirstName(dto.getFirstName()).ifPresent(existingUser -> {
+				if (!existingUser.getId().equals(id)) {
+					throw new IllegalArgumentException("This name is already in use.");
+				}
+			});
+		}
+
 		user.setFirstName(dto.getFirstName());
 		user.setLastName(dto.getLastName());
 		user.setEmail(dto.getEmail());
-		user.setPassword(dto.getPassword());
+		if (dto.getPassword() != null && !dto.getPassword().isEmpty()) {
+			user.setPassword(dto.getPassword());
+		}
 		user.setPhone(dto.getPhone());
 
 		User updatedUser = repo.save(user);

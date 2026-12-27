@@ -10,7 +10,6 @@ import com.ecommerce.multivendor.service.ProductService;
 
 @RestController
 @RequestMapping("/products")
-@CrossOrigin(origins = "http://localhost:5173")
 public class ProductController {
 
 	@Autowired

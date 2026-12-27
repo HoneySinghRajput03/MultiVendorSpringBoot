@@ -1,0 +1,13 @@
+target/
+frontend/
+.git/
+.gitignore
+.dockerignore
+*.md
+.idea/
+.vscode/
+.settings/
+.project
+.classpath
+mvnw.cmd
+*.log

@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>ApnaMart - Cart</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&amp;family=Montserrat:wght@400;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-tertiary-fixed-variant": "#6d3a00",
+                        "surface-container-highest": "#e1e3e4",
+                        "surface-container-high": "#e7e8e9",
+                        "secondary-fixed": "#ffe088",
+                        "on-primary": "#ffffff",
+                        "secondary-fixed-dim": "#e9c349",
+                        "error": "#ba1a1a",
+                        "primary-fixed": "#d6e3ff",
+                        "outline-variant": "#c5c6cd",
+                        "on-primary-fixed-variant": "#39475f",
+                        "primary-fixed-dim": "#b9c7e4",
+                        "surface-container-lowest": "#ffffff",
+                        "on-tertiary-container": "#c66d00",
+                        "on-primary-container": "#76849f",
+                        "on-secondary": "#ffffff",
+                        "on-primary-fixed": "#0d1c32",
+                        "on-secondary-fixed-variant": "#574500",
+                        "surface-dim": "#d9dadb",
+                        "on-error": "#ffffff",
+                        "tertiary-fixed-dim": "#ffb77a",
+                        "error-container": "#ffdad6",
+                        "surface-tint": "#515f78",
+                        "surface": "#f8f9fa",
+                        "inverse-surface": "#2e3132",
+                        "surface-variant": "#e1e3e4",
+                        "tertiary-container": "#2e1500",
+                        "on-tertiary": "#ffffff",
+                        "on-tertiary-fixed": "#2e1500",
+                        "on-surface": "#191c1d",
+                        "secondary": "#735c00",
+                        "on-secondary-fixed": "#241a00",
+                        "surface-container-low": "#f3f4f5",
+                        "on-error-container": "#93000a",
+                        "surface-container": "#edeeef",
+                        "outline": "#75777e",
+                        "on-surface-variant": "#44474d",
+                        "primary-container": "#0d1c32",
+                        "tertiary-fixed": "#ffdcc2",
+                        "on-secondary-container": "#745c00",
+                        "tertiary": "#000000",
+                        "inverse-primary": "#b9c7e4",
+                        "on-background": "#191c1d",
+                        "inverse-on-surface": "#f0f1f2",
+                        "primary": "#000000",
+                        "surface-bright": "#f8f9fa",
+                        "secondary-container": "#fed65b",
+                        "background": "#f8f9fa"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "unit": "8px",
+                        "section-gap": "120px",
+                        "gutter": "24px",
+                        "margin-mobile": "20px",
+                        "margin-desktop": "64px",
+                        "container-max": "1280px"
+                    },
+                    "fontFamily": {
+                        "body-md": ["Inter"],
+                        "headline-md": ["Montserrat"],
+                        "label-caps": ["Inter"],
+                        "display-lg-mobile": ["Montserrat"],
+                        "headline-sm": ["Montserrat"],
+                        "body-lg": ["Inter"],
+                        "price-display": ["Montserrat"],
+                        "display-lg": ["Montserrat"]
+                    },
+                    "fontSize": {
+                        "body-md": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+                        "headline-md": ["32px", { "lineHeight": "40px", "fontWeight": "600" }],
+                        "label-caps": ["12px", { "lineHeight": "16px", "letterSpacing": "0.1em", "fontWeight": "600" }],
+                        "display-lg-mobile": ["40px", { "lineHeight": "48px", "letterSpacing": "-0.01em", "fontWeight": "700" }],
+                        "headline-sm": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+                        "body-lg": ["18px", { "lineHeight": "28px", "fontWeight": "400" }],
+                        "price-display": ["20px", { "lineHeight": "24px", "fontWeight": "700" }],
+                        "display-lg": ["64px", { "lineHeight": "72px", "letterSpacing": "-0.02em", "fontWeight": "700" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        body { font-family: 'Inter', sans-serif; background-color: #f8f9fa; color: #191c1d; }
+        .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24; }
+        
+        /* Subtle interactive transitions */
+        .interactive-card { transition: transform 0.2s ease, box-shadow 0.2s ease; }
+        .interactive-card:hover { transform: translateY(-2px); box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05); }
+    </style>
+</head>
+<body class="bg-background text-on-background min-h-screen flex flex-col">
+<!-- TopNavBar -->
+<nav class="fixed top-0 w-full z-50 bg-surface/80 dark:bg-surface-container-lowest/80 backdrop-blur-md shadow-sm border-b border-outline-variant/30 transition-all duration-300">
+<div class="flex justify-between items-center w-full px-margin-mobile md:px-margin-desktop py-4 max-w-container-max mx-auto">
+<!-- Brand Logo -->
+<a class="font-headline-md text-headline-md font-bold tracking-tighter text-primary dark:text-on-primary-fixed hover:opacity-80 transition-opacity" href="#">
+                ApnaMart
+            </a>
+<!-- Navigation Links (Desktop) -->
+<div class="hidden md:flex space-x-8">
+<a class="font-label-caps text-label-caps text-on-surface-variant dark:text-outline-variant hover:text-primary dark:hover:text-on-primary-fixed transition-colors" href="#">Home</a>
+<a class="font-label-caps text-label-caps text-on-surface-variant dark:text-outline-variant hover:text-primary dark:hover:text-on-primary-fixed transition-colors" href="#">Products</a>
+<a class="font-label-caps text-label-caps text-on-surface-variant dark:text-outline-variant hover:text-primary dark:hover:text-on-primary-fixed transition-colors" href="#">Categories</a>
+<a class="font-label-caps text-label-caps text-primary dark:text-on-primary-fixed border-b-2 border-primary dark:border-on-primary-fixed pb-1" href="#">Orders</a>
+</div>
+<!-- Trailing Icons -->
+<div class="flex space-x-6 items-center">
+<button class="text-on-surface-variant hover:text-primary transition-colors group">
+<span class="material-symbols-outlined group-hover:scale-110 transition-transform duration-200" style="font-weight: 300;">search</span>
+</button>
+<button class="text-on-surface-variant hover:text-primary transition-colors group">
+<span class="material-symbols-outlined group-hover:scale-110 transition-transform duration-200" style="font-weight: 300;">person</span>
+</button>
+<button class="text-primary transition-colors group relative">
+<span class="material-symbols-outlined group-hover:scale-110 transition-transform duration-200" style="font-weight: 300;">shopping_bag</span>
+<span class="absolute -top-1 -right-1 bg-error text-on-error text-[10px] font-bold h-4 w-4 rounded-full flex items-center justify-center">2</span>
+</button>
+<!-- Mobile menu toggle -->
+<button class="md:hidden text-on-surface-variant hover:text-primary transition-colors">
+<span class="material-symbols-outlined">menu</span>
+</button>
+</div>
+</div>
+</nav>
+<!-- Main Content Canvas -->
+<main class="flex-grow pt-[100px] pb-section-gap px-margin-mobile md:px-margin-desktop max-w-container-max mx-auto w-full">
+<!-- Page Header -->
+<div class="mb-12">
+<h1 class="font-headline-md text-headline-md text-primary">Your Shopping Cart</h1>
+<p class="font-body-md text-body-md text-on-surface-variant mt-2">2 items in your cart</p>
+</div>
+<div class="flex flex-col lg:flex-row gap-gutter">
+<!-- Cart Items List (Left Column) -->
+<div class="w-full lg:w-2/3 flex flex-col gap-6">
+<!-- Cart Item 1 -->
+<div class="flex flex-col sm:flex-row bg-surface-container-lowest rounded-lg p-4 shadow-[0px_4px_20px_rgba(0,0,0,0.03)] border border-surface-container-high interactive-card relative group">
+<!-- Product Image -->
+<div class="w-full sm:w-32 h-32 bg-surface-container-low rounded bg-cover bg-center flex-shrink-0" data-alt="A clean, high-quality product shot of a premium beige cotton hoodie folded neatly on a pristine white background. Studio lighting, soft shadows, modern minimalist aesthetic." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuCqLvEa8O9mP851B_hh7bKzqfHU4cJ_qMMmGnh37cIPBQY4F2aAHe6AjHNiCaqWTBD3SgssO4fb_zJjeYlPkUrK5du1o_StCmin6_goTWelWoXF2jULnr4u8njGpgu68FUlVA8XXHA2Aaxzi_eBUk0apRHu0WPwMGNNqSVYL-kr8DWtPb3QrawDXdomg4zB_xyf3fG-diceslLUjPQQvvuVSVfJMnjlYbhsb00egrPincreOiubg5gi4w')">
+</div>
+<!-- Item Details -->
+<div class="flex flex-col flex-grow ml-0 sm:ml-6 mt-4 sm:mt-0 justify-between">
+<div>
+<div class="flex justify-between items-start">
+<div>
+<span class="font-label-caps text-label-caps text-on-surface-variant mb-1 block">HOODIES</span>
+<h3 class="font-headline-sm text-[20px] font-semibold text-primary leading-tight">Essential Beige Hoodie</h3>
+</div>
+<button aria-label="Remove item" class="text-outline-variant hover:text-error transition-colors p-1">
+<span class="material-symbols-outlined text-[20px]">close</span>
+</button>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant mt-1">Size: M | Color: Beige</p>
+</div>
+<div class="flex justify-between items-end mt-4">
+<!-- Quantity Selector -->
+<div class="flex items-center border border-outline-variant rounded">
+<button class="w-8 h-8 flex items-center justify-center text-on-surface hover:bg-surface-container transition-colors rounded-l">
+<span class="material-symbols-outlined text-[16px]">remove</span>
+</button>
+<span class="w-10 text-center font-body-md text-body-md font-medium">1</span>
+<button class="w-8 h-8 flex items-center justify-center text-on-surface hover:bg-surface-container transition-colors rounded-r">
+<span class="material-symbols-outlined text-[16px]">add</span>
+</button>
+</div>
+<!-- Price -->
+<div class="text-right">
+<span class="font-price-display text-[22px] font-bold text-primary">$59.99</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Cart Item 2 -->
+<div class="flex flex-col sm:flex-row bg-surface-container-lowest rounded-lg p-4 shadow-[0px_4px_20px_rgba(0,0,0,0.03)] border border-surface-container-high interactive-card relative group">
+<!-- Product Image -->
+<div class="w-full sm:w-32 h-32 bg-surface-container-low rounded bg-cover bg-center flex-shrink-0" data-alt="A clean, high-quality product shot of modern white leather sneakers displayed diagonally on a pristine white background. Studio lighting, soft drop shadow, minimalist premium aesthetic." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuBHazu8-laCF1VZ2jRcMuZdGd04dfKnsGfbZQc7P28UBuzXyFVgXVVviK5g5qMD0m4ArdVCn7ewdiXnCtqvC8TlkX90-pbi5xlPpqFlRGTq-EAL0hkZGR_5FG_O3AvkQBlTHK-kffmm6KGH0Qpsq6Bmj9P-0AeVxnG29voHA3vXjrIhtKRLYbnNDjPNJcRHk9YMd4Z2JLaN8H-7eT2iuA3zvQLcAX_2RLMwxsrgmCNHJifPPGbvzQ8Lww')">
+</div>
+<!-- Item Details -->
+<div class="flex flex-col flex-grow ml-0 sm:ml-6 mt-4 sm:mt-0 justify-between">
+<div>
+<div class="flex justify-between items-start">
+<div>
+<span class="font-label-caps text-label-caps text-on-surface-variant mb-1 block">FOOTWEAR</span>
+<h3 class="font-headline-sm text-[20px] font-semibold text-primary leading-tight">Minimalist White Sneakers</h3>
+</div>
+<button aria-label="Remove item" class="text-outline-variant hover:text-error transition-colors p-1">
+<span class="material-symbols-outlined text-[20px]">close</span>
+</button>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant mt-1">Size: 10 | Color: White</p>
+</div>
+<div class="flex justify-between items-end mt-4">
+<!-- Quantity Selector -->
+<div class="flex items-center border border-outline-variant rounded">
+<button class="w-8 h-8 flex items-center justify-center text-on-surface hover:bg-surface-container transition-colors rounded-l">
+<span class="material-symbols-outlined text-[16px]">remove</span>
+</button>
+<span class="w-10 text-center font-body-md text-body-md font-medium">1</span>
+<button class="w-8 h-8 flex items-center justify-center text-on-surface hover:bg-surface-container transition-colors rounded-r">
+<span class="material-symbols-outlined text-[16px]">add</span>
+</button>
+</div>
+<!-- Price -->
+<div class="text-right">
+<span class="font-price-display text-[22px] font-bold text-primary">$89.99</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Free Shipping Progress -->
+<div class="bg-surface-container-low p-4 rounded-lg mt-4 border border-outline-variant/20">
+<div class="flex items-center gap-3 mb-2 text-primary">
+<span class="material-symbols-outlined text-secondary">local_shipping</span>
+<p class="font-body-md text-[14px] font-medium">You've unlocked <strong class="text-secondary-fixed-dim">Free Worldwide Shipping!</strong></p>
+</div>
+<div class="w-full bg-surface-container h-2 rounded-full overflow-hidden">
+<div class="bg-secondary-fixed-dim h-full rounded-full transition-all duration-500 ease-out" style="width: 100%;"></div>
+</div>
+</div>
+</div>
+<!-- Order Summary (Right Column - Sticky) -->
+<div class="w-full lg:w-1/3">
+<div class="bg-surface-container-lowest rounded-xl p-6 shadow-[0px_10px_30px_rgba(0,0,0,0.06)] border border-surface-container-high sticky top-[120px]">
+<h2 class="font-headline-sm text-[22px] font-semibold text-primary mb-6 border-b border-surface-container pb-4">Order Summary</h2>
+<div class="flex flex-col gap-4 font-body-md text-[15px] mb-6">
+<div class="flex justify-between text-on-surface-variant">
+<span>Subtotal (2 items)</span>
+<span class="font-medium text-primary">$149.98</span>
+</div>
+<div class="flex justify-between text-on-surface-variant">
+<span>Estimated Tax</span>
+<span class="font-medium text-primary">$12.00</span>
+</div>
+<div class="flex justify-between text-on-surface-variant">
+<span>Shipping</span>
+<span class="text-secondary-fixed-dim font-medium">Free</span>
+</div>
+<!-- Promo Code Input -->
+<div class="mt-2 pt-4 border-t border-surface-container">
+<label class="block font-label-caps text-label-caps text-on-surface-variant mb-2" for="promo">PROMO CODE</label>
+<div class="flex gap-2">
+<input class="form-input flex-grow bg-surface border-outline-variant rounded text-body-md focus:border-primary focus:ring-1 focus:ring-primary transition-all" id="promo" placeholder="Enter code" type="text"/>
+<button class="px-4 py-2 bg-surface-container text-on-surface rounded font-label-caps text-label-caps hover:bg-surface-container-high transition-colors">Apply</button>
+</div>
+</div>
+</div>
+<div class="border-t border-surface-container pt-4 mb-8">
+<div class="flex justify-between items-end">
+<span class="font-headline-sm text-[18px] font-semibold text-primary">Total</span>
+<span class="font-price-display text-[28px] font-bold text-primary">$161.98</span>
+</div>
+</div>
+<button class="w-full bg-primary text-on-primary py-4 rounded-lg font-headline-sm text-[16px] tracking-wide hover:bg-primary/90 hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200 flex justify-center items-center gap-2 mb-4">
+                        Proceed to Checkout
+                        <span class="material-symbols-outlined text-[20px]">arrow_forward</span>
+</button>
+<div class="text-center">
+<a class="inline-block font-body-md text-[14px] text-on-surface-variant hover:text-primary transition-colors underline underline-offset-4" href="#">Continue Shopping</a>
+</div>
+</div>
+</div>
+</div>
+</main>
+<!-- Footer -->
+<footer class="w-full pt-section-gap pb-12 bg-inverse-surface dark:bg-surface-container-highest no-border-lines mt-auto">
+<div class="grid grid-cols-1 md:grid-cols-4 gap-gutter px-margin-mobile md:px-margin-desktop max-w-container-max mx-auto mb-12">
+<!-- Brand & Copyright -->
+<div class="col-span-1 md:col-span-1 flex flex-col gap-4">
+<a class="font-headline-sm text-headline-sm font-bold text-inverse-on-surface dark:text-on-surface hover:opacity-80 transition-opacity" href="#">ApnaMart</a>
+<p class="font-body-md text-[14px] text-outline-variant dark:text-on-surface-variant mt-2">© 2024 ApnaMart Premium Retail.<br/>All rights reserved.</p>
+</div>
+<!-- Links Columns -->
+<div class="col-span-1 md:col-span-3 flex flex-wrap gap-x-12 gap-y-8">
+<div class="flex flex-col gap-3">
+<span class="font-label-caps text-label-caps text-outline-variant dark:text-on-surface-variant mb-1">COMPANY</span>
+<a class="font-body-md text-body-md text-inverse-on-surface dark:text-on-surface hover:text-secondary-fixed-dim transition-colors" href="#">About Us</a>
+<a class="font-body-md text-body-md text-inverse-on-surface dark:text-on-surface hover:text-secondary-fixed-dim transition-colors" href="#">Store Locator</a>
+<a class="font-body-md text-body-md text-inverse-on-surface dark:text-on-surface hover:text-secondary-fixed-dim transition-colors" href="#">Contact Support</a>
+</div>
+<div class="flex flex-col gap-3">
+<span class="font-label-caps text-label-caps text-outline-variant dark:text-on-surface-variant mb-1">LEGAL</span>
+<a class="font-body-md text-body-md text-inverse-on-surface dark:text-on-surface hover:text-secondary-fixed-dim transition-colors" href="#">Shipping Policy</a>
+<a class="font-body-md text-body-md text-inverse-on-surface dark:text-on-surface hover:text-secondary-fixed-dim transition-colors" href="#">Terms of Service</a>
+<a class="font-body-md text-body-md text-inverse-on-surface dark:text-on-surface hover:text-secondary-fixed-dim transition-colors" href="#">Privacy</a>
+</div>
+</div>
+</div>
+</footer>
+</body></html>

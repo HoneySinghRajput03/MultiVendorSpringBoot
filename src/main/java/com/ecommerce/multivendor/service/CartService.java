@@ -28,10 +28,12 @@ public class CartService {
 
 	public CartDTO addCart(CartDTO dto) {
 
-		List<Product> products = productRepo.findAllById(dto.getProductIds());
+		List<Product> products = (dto.getProductIds() != null && !dto.getProductIds().isEmpty())
+				? productRepo.findAllById(dto.getProductIds())
+				: List.of();
 
 		Cart cart = new Cart();
-		cart.setQuantity(dto.getQuantity());
+		cart.setQuantity(dto.getQuantity() != null ? dto.getQuantity() : 1);
 		cart.setProducts(products);
 
 		Cart saved = repo.save(cart);
@@ -79,9 +81,13 @@ public class CartService {
 
 		Cart cart = repo.findById(id).orElseThrow(() -> new RuntimeException("Cart not found : " + id));
 
-		List<Product> products = productRepo.findAllById(dto.getProductIds());
+		List<Product> products = (dto.getProductIds() != null && !dto.getProductIds().isEmpty())
+				? productRepo.findAllById(dto.getProductIds())
+				: cart.getProducts();
 
-		cart.setQuantity(dto.getQuantity());
+		if (dto.getQuantity() != null) {
+			cart.setQuantity(dto.getQuantity());
+		}
 		cart.setProducts(products);
 
 		Cart updated = repo.save(cart);
@@ -99,6 +105,11 @@ public class CartService {
 	public void deleteCart(Long id) {
 
 		Cart cart = repo.findById(id).orElseThrow(() -> new RuntimeException("Cart not found : " + id));
+
+		if (cart.getProducts() != null) {
+			cart.getProducts().clear();
+			repo.save(cart);
+		}
 
 		repo.delete(cart);
 	}
