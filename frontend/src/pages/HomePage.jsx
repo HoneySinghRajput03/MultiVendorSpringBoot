@@ -3,6 +3,14 @@ import { Link } from 'react-router-dom';
 import { productsApi, categoriesApi, vendorsApi } from '../services/api';
 import { ProductCard } from '../components/common/ProductCard';
 
+const getCategoryImage = (name = '') => {
+  const n = name.toLowerCase();
+  if (n.includes('watch')) return '/images/product-watch.jpg';
+  if (n.includes('laptop') || n.includes('electronic') || n.includes('tech')) return '/images/product-laptop.jpg';
+  if (n.includes('mobile') || n.includes('phone')) return '/images/product-phone.jpg';
+  return '/images/product-home.jpg';
+};
+
 export const HomePage = () => {
   const [products, setProducts] = useState([]);
   const [categories, setCategories] = useState([]);
@@ -17,7 +25,7 @@ export const HomePage = () => {
       try {
         const [prodRes, catRes, venRes] = await Promise.all([
           productsApi.getAll(0, 8),
-          categoriesApi.getAll(0, 6),
+          categoriesApi.getAll(0, 4),
           vendorsApi.getAll(0, 4),
         ]);
         setProducts(prodRes?.content || []);
@@ -34,17 +42,36 @@ export const HomePage = () => {
 
   return (
     <main className="pt-[104px] bg-[#F7F5F0] text-[#292820]">
-      {/* Editorial Split Hero — Flat, No Gradients */}
+      {/* 1. Sonnette-Inspired Editorial Masthead Hero (Pure Flat Ivory, Zero Gradients) */}
       <section className="border-b border-[#DDD6C8]">
-        <div className="max-w-[1440px] mx-auto grid grid-cols-1 lg:grid-cols-12 min-h-[78vh]">
-          <div className="lg:col-span-6 flex flex-col justify-center px-6 sm:px-10 lg:px-14 py-16 lg:py-20 bg-[#F7F5F0]">
-            <span className="eyebrow text-[#777B65] mb-5">Curated Multi-Vendor Edit</span>
-            <h1 className="font-display text-5xl sm:text-6xl xl:text-[4.5rem] font-normal leading-[1.06] tracking-[-0.01em] text-[#292820] mb-6">
-              Refined essentials,<br />
-              <span className="italic text-[#777B65]">crafted to endure.</span>
-            </h1>
-            <p className="text-sm sm:text-base text-[#575449] leading-relaxed max-w-md mb-10">
-              Thoughtfully selected products from independent sellers across electronics, watches, accessories, and everyday living — delivered directly to your door.
+        <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 pt-10 lg:pt-14 pb-10">
+          <div className="grid grid-cols-1 md:grid-cols-12 items-end gap-6 mb-8">
+            <div className="md:col-span-3 text-xs text-[#6B675B] leading-relaxed hidden md:block">
+              We bring together independent sellers, thoughtful design, and enduring everyday essentials.
+            </div>
+            <div className="md:col-span-6 text-center">
+              <span className="eyebrow text-[#777B65] block mb-2">Multi-Vendor Marketplace</span>
+              <h1 className="font-display text-[clamp(3.6rem,11vw,9.5rem)] leading-[0.88] font-normal tracking-[-0.02em] text-[#292820] uppercase">
+                ApnaMart
+              </h1>
+            </div>
+            <div className="md:col-span-3 text-xs text-[#6B675B] md:text-right leading-relaxed">
+              Curated pieces across living, timepieces, and modern technology — shipped directly to you.
+            </div>
+          </div>
+
+          {/* Wide Editorial Hero Photograph */}
+          <div className="bg-[#E9E4DA] border border-[#DDD6C8] overflow-hidden aspect-[16/9] max-h-[680px] w-full">
+            <img
+              src="/images/editorial-hero.jpg"
+              alt="Curated ApnaMart living and everyday luxury objects"
+              className="w-full h-full object-cover object-center"
+            />
+          </div>
+
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-7">
+            <p className="text-xs uppercase tracking-[0.2em] text-[#777B65]">
+              Seasonal Edit — Direct from Verified Vendors
             </p>
             <div className="flex flex-wrap gap-4">
               <Link to="/products" className="btn-editorial-primary">
@@ -55,44 +82,43 @@ export const HomePage = () => {
               </Link>
             </div>
           </div>
-
-          <div className="lg:col-span-6 bg-[#E9E4DA] relative min-h-[420px] lg:min-h-full overflow-hidden border-t lg:border-t-0 lg:border-l border-[#DDD6C8]">
-            <img
-              src="/hero-fashion.png"
-              alt="ApnaMart curated collection"
-              className="w-full h-full object-cover object-center"
-            />
-          </div>
         </div>
       </section>
 
-      {/* Editorial Promise Strip */}
+      {/* 2. Editorial Statement Band (Sonnette Typography Rhythm) */}
       <section className="bg-[#FFFFFF] border-b border-[#DDD6C8]">
-        <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 py-8 grid grid-cols-1 md:grid-cols-3 gap-6 text-center">
-          <div>
-            <p className="text-[11px] uppercase tracking-[0.2em] text-[#292820] font-medium mb-1">
-              Verified Sellers
+        <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 py-20 lg:py-24 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+          <div className="lg:col-span-7 space-y-6">
+            <span className="eyebrow text-[#A58B70] block">Our Philosophy</span>
+            <h2 className="font-display text-4xl sm:text-5xl xl:text-[3.75rem] font-normal leading-[1.08] text-[#292820]">
+              We believe everyday objects should be chosen once,{' '}
+              <span className="italic text-[#777B65]">and enjoyed for years.</span>
+            </h2>
+            <p className="text-sm sm:text-base text-[#575449] max-w-xl leading-relaxed">
+              Every vendor on ApnaMart is curated for material honesty, quiet aesthetics, and dependable stock fulfillment. Browse by department or explore independent seller storefronts.
             </p>
-            <p className="text-xs text-[#6B675B]">Curated independent storefronts</p>
+            <div className="pt-2">
+              <Link to="/categories" className="link-editorial">
+                Explore All Departments
+              </Link>
+            </div>
           </div>
-          <div className="md:border-x md:border-[#E9E4DA]">
-            <p className="text-[11px] uppercase tracking-[0.2em] text-[#292820] font-medium mb-1">
-              Insured Delivery
-            </p>
-            <p className="text-xs text-[#6B675B]">Complimentary shipping on all orders</p>
-          </div>
-          <div>
-            <p className="text-[11px] uppercase tracking-[0.2em] text-[#292820] font-medium mb-1">
-              Secure Checkout
-            </p>
-            <p className="text-xs text-[#6B675B]">Stock-verified order fulfillment</p>
+
+          <div className="lg:col-span-5">
+            <div className="bg-[#E9E4DA] border border-[#DDD6C8] aspect-[3/4] overflow-hidden max-w-md lg:ml-auto">
+              <img
+                src="/images/editorial-story.jpg"
+                alt="Natural folded linens in muted olive, warm taupe, and ivory"
+                className="w-full h-full object-cover object-center"
+              />
+            </div>
           </div>
         </div>
       </section>
 
-      {/* Featured Categories */}
+      {/* 3. Departments / Shop by Category (Photographic Editorial Cards) */}
       {categories.length > 0 && (
-        <section className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 py-20">
+        <section className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 py-20 lg:py-24">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10 border-b border-[#DDD6C8] pb-5">
             <div>
               <span className="eyebrow block mb-2">Departments</span>
@@ -105,23 +131,31 @@ export const HomePage = () => {
             </Link>
           </div>
 
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {categories.map((cat) => (
               <Link
                 key={cat.id}
                 to={`/products?categoryId=${cat.id}`}
-                className="group bg-[#FFFFFF] border border-[#E9E4DA] hover:border-[#292820] p-6 flex flex-col justify-between min-h-[128px] transition-colors"
+                className="group block bg-[#FFFFFF] border border-[#E9E4DA] hover:border-[#292820] transition-colors"
               >
-                <span className="text-[10px] uppercase tracking-[0.2em] text-[#777B65]">
-                  Edit
-                </span>
-                <div>
-                  <h3 className="font-display text-xl text-[#292820] font-medium group-hover:text-[#777B65] transition-colors">
-                    {cat.categoryName}
-                  </h3>
-                  <p className="text-[11px] text-[#6B675B] mt-1 line-clamp-1">
-                    {cat.description || 'Browse collection'}
-                  </p>
+                <div className="aspect-[3/4] bg-[#E9E4DA] overflow-hidden">
+                  <img
+                    src={getCategoryImage(cat.categoryName)}
+                    alt={cat.categoryName}
+                    className="w-full h-full object-cover object-center group-hover:scale-[1.02] transition-transform duration-500"
+                    loading="lazy"
+                  />
+                </div>
+                <div className="p-5 flex items-center justify-between gap-2">
+                  <div>
+                    <h3 className="font-display text-2xl text-[#292820] font-normal">
+                      {cat.categoryName}
+                    </h3>
+                    <p className="text-[11px] text-[#6B675B] mt-0.5 line-clamp-1">
+                      {cat.description || 'Browse department'}
+                    </p>
+                  </div>
+                  <span className="material-symbols-outlined text-[18px] text-[#777B65]">arrow_forward</span>
                 </div>
               </Link>
             ))}
@@ -129,17 +163,17 @@ export const HomePage = () => {
         </section>
       )}
 
-      {/* New Arrivals / Featured Products */}
-      <section className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 pb-20">
+      {/* 4. New Arrivals / Live Products Grid */}
+      <section className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 pb-24">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10 border-b border-[#DDD6C8] pb-5">
           <div>
-            <span className="eyebrow block mb-2">Selected Pieces</span>
+            <span className="eyebrow block mb-2">Live Catalog</span>
             <h2 className="font-display text-3xl sm:text-4xl font-normal text-[#292820]">
               New Arrivals
             </h2>
           </div>
           <Link to="/products" className="link-editorial w-fit">
-            Browse All Products
+            Shop All Products
           </Link>
         </div>
 
@@ -151,17 +185,16 @@ export const HomePage = () => {
           </div>
         ) : error ? (
           <div className="bg-[#FFFFFF] border border-[#DDD6C8] p-12 text-center">
-            <p className="text-sm text-[#8F3A32] mb-2">{error}</p>
-            <p className="text-xs text-[#6B675B]">Please verify the backend API is running and try again.</p>
+            <p className="text-sm text-[#8F3A32]">{error}</p>
           </div>
         ) : products.length === 0 ? (
           <div className="bg-[#FFFFFF] border border-[#DDD6C8] p-14 text-center">
-            <h3 className="font-display text-2xl text-[#292820] mb-2">Catalog is awaiting new arrivals</h3>
+            <h3 className="font-display text-3xl text-[#292820] mb-2">Catalog is awaiting new arrivals</h3>
             <p className="text-sm text-[#6B675B] mb-6">
               Add categories and products from the Vendor Studio or Admin Console to populate the storefront.
             </p>
-            <Link to="/dashboard" className="btn-editorial-secondary">
-              Open Admin Console
+            <Link to="/vendor" className="btn-editorial-primary">
+              Open Vendor Studio
             </Link>
           </div>
         ) : (
@@ -173,7 +206,7 @@ export const HomePage = () => {
         )}
       </section>
 
-      {/* Featured Vendors */}
+      {/* 5. Featured Independent Vendors (Soft Beige Band) */}
       <section className="bg-[#E9E4DA] border-y border-[#DDD6C8]">
         <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 py-20">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10 border-b border-[#D5CEC0] pb-5">
@@ -191,9 +224,9 @@ export const HomePage = () => {
           {vendors.length === 0 ? (
             <div className="bg-[#F7F5F0] border border-[#DDD6C8] p-12 flex flex-col md:flex-row items-center justify-between gap-6">
               <div>
-                <h3 className="font-display text-2xl text-[#292820] mb-1">Sell on ApnaMart</h3>
+                <h3 className="font-display text-3xl text-[#292820] mb-1">Sell on ApnaMart</h3>
                 <p className="text-sm text-[#575449]">
-                  Launch your independent storefront and manage inventory, bulk catalogs, and orders in one place.
+                  Launch your independent storefront, update inventory, and fulfill customer orders from one calm workspace.
                 </p>
               </div>
               <Link to="/vendor" className="btn-editorial-primary flex-shrink-0">
@@ -206,13 +239,13 @@ export const HomePage = () => {
                 <Link
                   key={v.id}
                   to={`/vendors/${v.id}`}
-                  className="bg-[#F7F5F0] border border-[#DDD6C8] hover:border-[#292820] p-7 flex flex-col justify-between min-h-[168px] transition-colors"
+                  className="bg-[#F7F5F0] border border-[#DDD6C8] hover:border-[#292820] p-7 flex flex-col justify-between min-h-[176px] transition-colors"
                 >
                   <div>
                     <span className="text-[10px] uppercase tracking-[0.2em] text-[#777B65] block mb-2">
                       {v.status || 'ACTIVE'} Seller
                     </span>
-                    <h3 className="font-display text-2xl text-[#292820] font-medium mb-2">
+                    <h3 className="font-display text-2xl text-[#292820] font-normal mb-2">
                       {v.businessName}
                     </h3>
                     <p className="text-xs text-[#575449] line-clamp-2">
@@ -224,6 +257,16 @@ export const HomePage = () => {
               ))}
             </div>
           )}
+        </div>
+      </section>
+
+      {/* 6. Oversized Editorial Footer Brand Callout */}
+      <section className="bg-[#FFFFFF] border-b border-[#DDD6C8]">
+        <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 py-16 text-center">
+          <p className="eyebrow text-[#777B65] mb-3">Built for Independent Sellers & Thoughtful Buyers</p>
+          <p className="font-display text-[clamp(2.8rem,8vw,6.5rem)] leading-none text-[#292820] font-normal uppercase tracking-[0.04em]">
+            ApnaMart
+          </p>
         </div>
       </section>
     </main>

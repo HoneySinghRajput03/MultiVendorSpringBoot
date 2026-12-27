@@ -1,8 +1,11 @@
 import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { adminApi } from '../../services/api';
+import { useAuth } from '../../context/AuthContext';
 
 export const DashboardOverview = () => {
+  const { authUser, logout } = useAuth();
+  const navigate = useNavigate();
   const [analytics, setAnalytics] = useState(null);
   const [error, setError] = useState(null);
 
@@ -10,21 +13,50 @@ export const DashboardOverview = () => {
     adminApi
       .getAnalytics()
       .then((res) => setAnalytics(res))
-      .catch((err) => setError(err.message || 'Sign in as an ADMIN user to view platform analytics.'));
+      .catch((err) => setError(err.message || 'Admin role required to view platform analytics.'));
   }, []);
 
   if (error) {
     return (
-      <div className="bg-[#FFFFFF] border border-[#DDD6C8] p-12 text-center">
-        <h2 className="font-display text-3xl text-[#292820] mb-2">Admin Access Required</h2>
-        <p className="text-sm text-[#6B675B] mb-6">{error}</p>
-        <Link to="/login?redirect=/dashboard" className="btn-editorial-primary">Sign In</Link>
+      <div className="bg-[#FFFFFF] border border-[#DDD6C8] p-12 text-center max-w-xl mx-auto">
+        <span className="eyebrow block mb-2">Restricted Area</span>
+        <h2 className="font-display text-3xl text-[#292820] mb-3">Admin Access Required</h2>
+        {authUser ? (
+          <>
+            <p className="text-sm text-[#575449] mb-6">
+              Signed in as <strong>{authUser.email}</strong> (role: <strong>{authUser.role || 'CUSTOMER'}</strong>).
+              Please sign out and sign in with an <strong>ADMIN</strong> account.
+            </p>
+            <button
+              onClick={() => {
+                logout();
+                navigate('/login?redirect=/dashboard');
+              }}
+              className="btn-editorial-primary"
+            >
+              Sign Out & Switch Account
+            </button>
+          </>
+        ) : (
+          <>
+            <p className="text-sm text-[#6B675B] mb-6">{error}</p>
+            <Link to="/login?redirect=/dashboard" className="btn-editorial-primary">
+              Sign In
+            </Link>
+          </>
+        )}
       </div>
     );
   }
 
   if (!analytics) {
-    return <div className="grid grid-cols-2 lg:grid-cols-4 gap-5">{[1, 2, 3, 4].map((n) => <div key={n} className="h-28 bg-[#E9E4DA] animate-pulse" />)}</div>;
+    return (
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-5">
+        {[1, 2, 3, 4].map((n) => (
+          <div key={n} className="h-28 bg-[#E9E4DA] animate-pulse" />
+        ))}
+      </div>
+    );
   }
 
   const cards = [
@@ -53,6 +85,7 @@ export const DashboardOverview = () => {
         <Link to="/dashboard/vendors" className="btn-editorial-secondary">Manage Vendors</Link>
         <Link to="/dashboard/inactive" className="btn-editorial-secondary">Inactive Products & Restore</Link>
         <Link to="/dashboard/products" className="btn-editorial-subtle">Manage Products</Link>
+        <Link to="/dashboard/categories" className="btn-editorial-subtle">Manage Categories</Link>
       </div>
     </div>
   );

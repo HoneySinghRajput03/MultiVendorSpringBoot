@@ -4,26 +4,32 @@ import { useCart } from '../../context/CartContext';
 import { useAuth } from '../../context/AuthContext';
 
 export const getProductImage = (product) => {
+  const url = product?.imageUrl?.trim();
+  // Preserve valid external or new editorial backend image URLs
+  if (
+    url &&
+    !url.includes('iphone-15-pro') &&
+    !url.includes('samsung-s24-ultra') &&
+    !url.includes('apple-watch-s9') &&
+    !url.includes('noise-colorfit-pro-5') &&
+    !url.includes('hero-fashion')
+  ) {
+    return url;
+  }
+
   const name = (product?.productName || product?.name || '').toLowerCase();
   const cat = (product?.categoryName || product?.category || '').toLowerCase();
 
-  if (product?.imageUrl && product.imageUrl.trim()) {
-    return product.imageUrl;
+  if (name.includes('watch') || cat.includes('watch') || name.includes('chrono') || name.includes('strap')) {
+    return '/images/product-watch.jpg';
   }
-  if (name.includes('iphone 15 pro') || (name.includes('iphone') && cat.includes('mobile'))) {
-    return '/images/iphone-15-pro.jpg';
+  if (name.includes('laptop') || name.includes('macbook') || name.includes('asus') || name.includes('desk') || cat.includes('laptop') || cat.includes('electronic')) {
+    return '/images/product-laptop.jpg';
   }
-  if (name.includes('s24') || name.includes('s25') || name.includes('samsung') || (name.includes('galaxy') && cat.includes('mobile'))) {
-    return '/images/samsung-s24-ultra.jpg';
+  if (name.includes('phone') || name.includes('iphone') || name.includes('samsung') || name.includes('galaxy') || cat.includes('mobile')) {
+    return '/images/product-phone.jpg';
   }
-  if (name.includes('apple watch') || name.includes('series 9')) {
-    return '/images/apple-watch-s9.jpg';
-  }
-  if (name.includes('noise') || name.includes('colorfit') || cat.includes('watch')) {
-    return '/images/noise-colorfit-pro-5.jpg';
-  }
-
-  return '/images/iphone-15-pro.jpg';
+  return '/images/product-home.jpg';
 };
 
 export const ProductCard = ({ product }) => {
@@ -56,11 +62,10 @@ export const ProductCard = ({ product }) => {
           <img
             src={image}
             alt={name}
-            className="w-full h-full object-cover object-center group-hover:scale-[1.03] transition-transform duration-500 ease-out"
+            className="w-full h-full object-cover object-center group-hover:scale-[1.02] transition-transform duration-500 ease-out"
             loading="lazy"
           />
 
-          {/* Flat editorial wishlist trigger */}
           <button
             type="button"
             onClick={handleWishlist}
@@ -80,7 +85,7 @@ export const ProductCard = ({ product }) => {
           </button>
 
           {stock === 0 && (
-            <div className="absolute bottom-0 inset-x-0 bg-[#292820]/85 text-[#F7F5F0] text-center py-1.5 text-[10px] uppercase tracking-[0.2em]">
+            <div className="absolute bottom-0 inset-x-0 bg-[#292820] text-[#F7F5F0] text-center py-1.5 text-[10px] uppercase tracking-[0.2em]">
               Sold Out
             </div>
           )}
@@ -103,21 +108,21 @@ export const ProductCard = ({ product }) => {
             )}
           </div>
           <Link to={`/products/${product.id}`}>
-            <h3 className="font-display text-[1.2rem] leading-snug text-[#292820] font-medium line-clamp-1 hover:text-[#777B65] transition-colors">
+            <h3 className="font-display text-[1.22rem] leading-snug text-[#292820] font-normal line-clamp-1 hover:text-[#777B65] transition-colors">
               {name}
             </h3>
           </Link>
         </div>
 
-        <div className="flex items-center justify-between pt-2 border-t border-[#E9E4DA]">
-          <span className="text-sm font-medium text-[#292820] tracking-[0.02em]">
+        <div className="flex items-center justify-between pt-2.5 border-t border-[#E9E4DA]">
+          <span className="text-sm font-medium text-[#292820]">
             ₹{price.toLocaleString('en-IN')}
           </span>
           <button
             type="button"
             onClick={handleQuickAdd}
             disabled={stock === 0}
-            className="text-[10px] font-medium uppercase tracking-[0.18em] text-[#292820] border-b border-[#292820]/40 hover:border-[#292820] pb-0.5 transition-colors disabled:opacity-35 disabled:cursor-not-allowed"
+            className="text-[10px] font-medium uppercase tracking-[0.18em] text-[#777B65] border-b border-[#777B65]/50 hover:text-[#292820] hover:border-[#292820] pb-0.5 transition-colors disabled:opacity-35 disabled:cursor-not-allowed"
           >
             {stock === 0 ? 'Unavailable' : 'Add to Bag'}
           </button>
